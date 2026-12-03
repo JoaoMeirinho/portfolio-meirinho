@@ -2,7 +2,8 @@
 
 - [x] Lista com número, rótulo e período (aparece no foco)
 - [x] Cursor ▸ e deslocamento no item ativo
-- [x] Embaralhamento de letras (glitch) no hover/foco
+- [x] ~~Embaralhamento de letras (glitch) no hover/foco~~ removido na v0.2 (tecnológico demais)
+- [x] v0.2: Jost 300, foco abre o espaçamento entre letras e acende uma linha fina
 - [x] Hover aumenta brilho/rotação do disco (`uHover`)
 - [x] Navegação por teclado ↑ ↓ Enter
 - [x] Layout mobile (menu embaixo, buraco no meio)

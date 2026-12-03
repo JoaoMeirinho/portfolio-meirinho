@@ -1,6 +1,5 @@
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/jost/index.css';
 import '@fontsource-variable/onest/index.css';
-import '@fontsource-variable/tektur/wdth.css';
 import './style.css';
 
 import { BlackHole } from './blackhole/renderer.js';
@@ -42,12 +41,12 @@ function layoutFor(name) {
   const portrait = aspect < 0.9;
   if (portrait) {
     return name === 'home'
-      ? { offX: 0, offY: 0.08, zoom: 0.62, titleAlpha: 0.5, titleW: 17, titleY: 0 }
-      : { offX: 0, offY: 0.36, zoom: 0.55, titleAlpha: 0, titleW: 17, titleY: 0 };
+      ? { offX: 0.1, offY: 0.1, zoom: 0.8, titleAlpha: 0, titleW: 17, titleY: 0 }
+      : { offX: 0.08, offY: 0.36, zoom: 0.6, titleAlpha: 0, titleW: 17, titleY: 0 };
   }
   return name === 'home'
-    ? { offX: aspect * 0.08, offY: 0.06, zoom: 1.25, titleAlpha: 0.42, titleW: 40, titleY: 0 }
-    : { offX: -aspect * 0.27, offY: 0, zoom: 1.0, titleAlpha: 0.12, titleW: 40, titleY: 0 };
+    ? { offX: aspect * 0.2, offY: 0.02, zoom: 1.35, titleAlpha: 0, titleW: 40, titleY: 0 }
+    : { offX: -aspect * 0.3, offY: 0.0, zoom: 1.15, titleAlpha: 0, titleW: 40, titleY: 0 };
 }
 
 // ---------- roteamento ----------

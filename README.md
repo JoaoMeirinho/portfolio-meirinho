@@ -1,7 +1,7 @@
 # portfolio-meirinho
 
 Portfólio pessoal do João Meirinho: storytelling semi-gameficado em volta de um buraco negro
-renderizado em tempo real (WebGL2). Protótipo v0.1.
+renderizado em tempo real (WebGL2). Protótipo v0.2.
 
 ![Home](docs/screenshots/d-home.png)
 

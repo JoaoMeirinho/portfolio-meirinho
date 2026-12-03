@@ -8,7 +8,15 @@
 - [x] Uniforms para posição na tela, zoom, warp (transição), hover (menu)
 - [x] Resolução adaptativa conforme FPS
 - [x] Fallback CSS sem WebGL2
-- [ ] Anel de fótons está serrilhado/pontilhado em resolução baixa: suavizar (supersampling no anel ou blur)
+- [x] v0.2: disco fino e largo (r 2.6 a 17) com filamentos orbitais (ruído 3D sem emenda) e poeira escura nas bordas
+- [x] v0.2: Doppler relativístico com fator D³ e desvio de cor
+- [x] v0.2: névoa volumétrica em volta do disco (bloom físico, lenteado)
+- [x] v0.2: câmera quase rente ao disco com roll de ~14° (disco na diagonal)
+- [x] v0.2: céu realista: Via Láctea com faixas de poeira + 3 camadas de estrelas em lei de potência
+- [x] v0.2: tonemapping ACES e grade de cor quente
+- [x] v0.2: buraco deslocado para a direita na home e para a esquerda nos capítulos
+- [x] v0.2: título lenteado desligado (titleAlpha 0), mecanismo mantido
+- [ ] Anel de fótons ainda serrilhado em resolução baixa: suavizar (supersampling no anel ou blur)
 - [ ] Bloom/glow pós-processado (hoje é só tonemapping)
 - [ ] Testar desempenho em celulares reais (iPhone, Android médio)
 - [ ] Pausar render quando a aba estiver oculta / reduzir em `prefers-reduced-motion`

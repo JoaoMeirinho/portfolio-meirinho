@@ -14,7 +14,7 @@ export class BlackHole {
     this.gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     this.ok = !!this.gl;
     // escala de resolução interna (adaptativa conforme FPS)
-    this.scale = mobile ? 0.6 : 0.65;
+    this.scale = mobile ? 0.6 : 0.75;
     this.state = { tiltX: 0, tiltY: 0, offX: 0, offY: 0, zoom: 1.3, warp: 1, hover: 0, titleAlpha: 1, titleW: 44, titleY: 0 };
     this.target = { ...this.state, warp: 0 };
     this.frameTimes = [];
@@ -33,7 +33,7 @@ export class BlackHole {
     };
     const prog = gl.createProgram();
     gl.attachShader(prog, compile(gl.VERTEX_SHADER, vertexShader));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fragmentShader(this.mobile ? 110 : 170)));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fragmentShader(this.mobile ? 130 : 200)));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
     gl.useProgram(prog);
@@ -76,7 +76,7 @@ export class BlackHole {
     draw();
     // redesenha quando a fonte personalizada terminar de carregar
     try {
-      await document.fonts.load('800 100px "Archivo Variable"');
+      await document.fonts.load('300 100px "Jost Variable"');
       draw();
     } catch { /* fonte de fallback */ }
   }

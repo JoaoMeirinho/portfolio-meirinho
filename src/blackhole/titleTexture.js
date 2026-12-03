@@ -10,7 +10,7 @@ export function createTitleCanvas(text) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   let size = 330;
-  const font = (px) => `ultra-expanded 800 ${px}px "Archivo Variable", "Archivo", system-ui, sans-serif`;
+  const font = (px) => `300 ${px}px "Jost Variable", "Jost", system-ui, sans-serif`;
   ctx.font = font(size);
   if ('fontStretch' in ctx) ctx.fontStretch = 'ultra-expanded';
   if ('letterSpacing' in ctx) ctx.letterSpacing = '-8px';

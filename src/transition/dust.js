@@ -2,7 +2,7 @@
 // Modo "in": espiralam para dentro do buraco negro. Modo "out": são cuspidas
 // do centro e voam até as letras que estão se reconstruindo.
 
-const COLORS = ['#ffe6c7', '#ffb36b', '#ff7a3d', '#c5794b', '#d8c8ff', '#ffffff'];
+const COLORS = ['#fff4e8', '#f3dcc4', '#e8c3a0', '#d9a77e', '#fbeee0', '#ffffff'];
 
 export class Dust {
   constructor(canvas) {
@@ -66,7 +66,7 @@ export class Dust {
         p.vy += ((dy / d) * g + (dx / d) * g * 0.9) * f;
         p.vx *= 0.96; p.vy *= 0.96;
         p.x += p.vx * f * 2.2; p.y += p.vy * f * 2.2;
-        if (d < 14) p.life -= 0.12 * f; else p.life -= 0.006 * f;
+        if (d < 14) p.life -= 0.12 * f; else p.life -= 0.012 * f;
         x = p.x; y = p.y; a = p.life;
       } else {
         p.t += dt;

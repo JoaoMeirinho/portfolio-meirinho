@@ -7,7 +7,7 @@ export function homeView() {
   const items = chapters.map((c, i) => `
       <li>
         <a class="menu-item" href="#/${c.id}" data-index="${i}">
-          <span class="mi-cursor" aria-hidden="true" data-nosplit>▸</span>
+          <span class="mi-cursor" aria-hidden="true" data-piece data-nosplit></span>
           <span class="mi-num">${pad(i + 1)}</span>
           <span class="mi-label">${esc(c.menu)}</span>
           <span class="mi-meta">${esc(c.kicker.split('·')[1]?.trim() ?? '')}</span>
