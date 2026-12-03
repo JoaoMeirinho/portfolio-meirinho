@@ -1,0 +1,170 @@
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/onest/index.css';
+import '@fontsource-variable/tektur/wdth.css';
+import './style.css';
+
+import { BlackHole } from './blackhole/renderer.js';
+import { createMotion } from './motion.js';
+import { Dust } from './transition/dust.js';
+import { splitText } from './transition/split.js';
+import { crumble, rebuild, flash } from './transition/cosmic.js';
+import { chapters } from './content.js';
+import { homeView, chapterView } from './views.js';
+import { attachMenu } from './menu.js';
+
+const isTouch = matchMedia('(pointer: coarse)').matches;
+const root = document.documentElement;
+const view = document.getElementById('view');
+const fx = document.getElementById('fx');
+
+const bh = new BlackHole(document.getElementById('bh'), { mobile: isTouch });
+if (!bh.ok) document.body.classList.add('no-webgl');
+const dust = new Dust(document.getElementById('dust'));
+
+// ---------- movimento (mouse / giroscópio) ----------
+const gyroBtn = document.getElementById('gyro');
+const tilt = createMotion({
+  onGyroButtonNeeded: (request) => {
+    gyroBtn.hidden = false;
+    gyroBtn.addEventListener('click', async () => {
+      const ok = await request();
+      gyroBtn.textContent = ok ? '◉ giroscópio ativo' : '○ sem permissão';
+      setTimeout(() => { gyroBtn.hidden = true; }, 1600);
+    });
+  },
+});
+const hint = document.getElementById('hint');
+hint.textContent = isTouch ? 'incline o celular · deslize para navegar' : 'mova o mouse · role ou use ↑ ↓ enter';
+
+// ---------- layout do buraco negro por tela ----------
+function layoutFor(name) {
+  const w = innerWidth, h = innerHeight, aspect = w / h;
+  const portrait = aspect < 0.9;
+  if (portrait) {
+    return name === 'home'
+      ? { offX: 0, offY: 0.08, zoom: 0.62, titleAlpha: 0.5, titleW: 17, titleY: 0 }
+      : { offX: 0, offY: 0.36, zoom: 0.55, titleAlpha: 0, titleW: 17, titleY: 0 };
+  }
+  return name === 'home'
+    ? { offX: aspect * 0.08, offY: 0.06, zoom: 1.25, titleAlpha: 0.42, titleW: 40, titleY: 0 }
+    : { offX: -aspect * 0.27, offY: 0, zoom: 1.0, titleAlpha: 0.12, titleW: 40, titleY: 0 };
+}
+
+// ---------- roteamento ----------
+function parseRoute() {
+  const id = location.hash.replace(/^#\/?/, '');
+  const idx = chapters.findIndex((c) => c.id === id);
+  return idx >= 0 ? { name: 'chapter', index: idx } : { name: 'home', index: -1 };
+}
+
+let current = null;
+let busy = false;
+let queued = null;
+let detachMenu = null;
+
+function mount(route) {
+  view.innerHTML = route.name === 'home' ? homeView() : chapterView(route.index);
+  const el = view.firstElementChild;
+  splitText(el);
+  document.body.dataset.view = route.name;
+  document.title = route.name === 'home' ? 'João Meirinho · Portfólio' : `${chapters[route.index].title} · João Meirinho`;
+  detachMenu?.();
+  detachMenu = route.name === 'home' ? attachMenu(el, bh) : null;
+  return el;
+}
+
+async function go(route, { intro = false } = {}) {
+  if (busy) { queued = route; return; }
+  busy = true;
+  document.body.classList.add('is-transitioning');
+  bh.target.hover = 0;
+
+  if (!intro && view.firstElementChild) {
+    bh.target.warp = 1;
+    await crumble(view.firstElementChild, bh.center(), dust);
+    flash(fx, bh.center());
+  }
+
+  const lay = layoutFor(route.name);
+  Object.assign(bh.target, lay);
+  const el = mount(route);
+  current = route;
+
+  setTimeout(() => { bh.target.warp = 0; }, intro ? 200 : 120);
+  await rebuild(el, bh.center(lay), dust);
+
+  document.body.classList.remove('is-transitioning');
+  el.querySelector('[tabindex="-1"]')?.focus({ preventScroll: true });
+  busy = false;
+  if (queued) { const q = queued; queued = null; if (q.name !== current.name || q.index !== current.index) go(q); }
+}
+
+addEventListener('hashchange', () => go(parseRoute()));
+addEventListener('resize', () => { if (current) Object.assign(bh.target, layoutFor(current.name)); });
+
+// ---------- navegação por roda / swipe / teclado (um "tique" = uma fase) ----------
+let lastStep = 0;
+function step(dir) {
+  const now = performance.now();
+  if (busy || now - lastStep < 700) return;
+  lastStep = now;
+  const r = current;
+  let target;
+  if (r.name === 'home') target = dir > 0 ? 0 : null;
+  else target = r.index + dir;
+  if (target === null) return;
+  if (target < 0) location.hash = '#/';
+  else if (target < chapters.length) location.hash = `#/${chapters[target].id}`;
+}
+
+addEventListener('wheel', (e) => {
+  // permite rolar o conteúdo interno se ele tiver scroll
+  const scroller = e.target.closest?.('.ch-inner');
+  if (scroller && scroller.scrollHeight > scroller.clientHeight + 2) {
+    const atEnd = e.deltaY > 0 ? scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2 : scroller.scrollTop <= 0;
+    if (!atEnd) return;
+  }
+  if (Math.abs(e.deltaY) > 8) step(Math.sign(e.deltaY));
+}, { passive: true });
+
+let touchStart = null;
+addEventListener('touchstart', (e) => { touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now() }; }, { passive: true });
+addEventListener('touchend', (e) => {
+  if (!touchStart) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+  const scroller = e.target.closest?.('.ch-inner');
+  const canScroll = scroller && scroller.scrollHeight > scroller.clientHeight + 2;
+  touchStart = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) step(dx < 0 ? 1 : -1); // horizontal sempre navega
+  else if (!canScroll && Math.abs(dy) > 70) step(dy < 0 ? 1 : -1);
+}, { passive: true });
+
+addEventListener('keydown', (e) => {
+  if (!current) return;
+  if (current.name === 'chapter') {
+    if (e.key === 'Escape') location.hash = '#/';
+    else if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  }
+});
+
+// ---------- loop principal ----------
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(64, now - last);
+  last = now;
+  bh.target.tiltX = tilt.x;
+  bh.target.tiltY = tilt.y;
+  bh.frame(now, dt);
+  dust.frame(dt);
+  // parallax do DOM
+  root.style.setProperty('--px', bh.state.tiltX.toFixed(4));
+  root.style.setProperty('--py', bh.state.tiltY.toFixed(4));
+  requestAnimationFrame(loop);
+}
+
+// estado inicial: buraco "formando" (warp alto) e conteúdo saindo dele
+Object.assign(bh.state, layoutFor(parseRoute().name), { warp: 1 });
+requestAnimationFrame(loop);
+document.fonts.ready.then(() => go(parseRoute(), { intro: true }));
