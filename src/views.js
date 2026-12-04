@@ -3,12 +3,15 @@ import { chapters, profile } from './content.js';
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pad = (n) => String(n).padStart(2, '0');
 
+// estrela de 4 pontas (marcador do menu): lados côncavos, como um brilho de diamante
+const STAR = '<svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M12 0.5 C12.9 7.6 16.4 11.1 23.5 12 C16.4 12.9 12.9 16.4 12 23.5 C11.1 16.4 7.6 12.9 0.5 12 C7.6 11.1 11.1 7.6 12 0.5 Z" fill="currentColor"/></svg>';
+
 export function homeView() {
   const items = chapters.map((c, i) => `
       <li>
         <a class="menu-item" href="#/${c.id}" data-index="${i}">
           <span class="mi-cursor" aria-hidden="true" data-piece data-nosplit></span>
-          <span class="mi-num">${pad(i + 1)}</span>
+          <span class="mi-star" aria-hidden="true" data-piece data-nosplit>${STAR}</span>
           <span class="mi-label">${esc(c.menu)}</span>
           <span class="mi-meta">${esc(c.kicker.split('·')[1]?.trim() ?? '')}</span>
         </a>

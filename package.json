@@ -7,9 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "build:single": "vite build --mode single",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:http": "vite --mode http"
   },
   "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "vite": "^8.4.1",
     "vite-plugin-singlefile": "^2.3.4"
   },

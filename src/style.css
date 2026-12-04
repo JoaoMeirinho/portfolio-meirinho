@@ -223,7 +223,17 @@ body.is-transitioning .app { pointer-events: none; }
   transform: translateX(-8px);
   transition: opacity 0.3s, transform 0.4s var(--ease-out);
 }
-.mi-num { font-size: 0.42em; letter-spacing: 0.1em; color: var(--ink-3); }
+.mi-star {
+  display: inline-grid;
+  place-items: center;
+  align-self: center;
+  font-size: 0.56em;
+  color: var(--ink-3);
+  opacity: 0.75;
+  transform: scale(0.8) rotate(0deg);
+  transition: color 0.4s, opacity 0.4s, transform 0.7s var(--ease-out), filter 0.4s;
+}
+.mi-star svg { display: block; }
 .mi-meta {
   font-size: 0.38em;
   letter-spacing: 0.16em;
@@ -241,7 +251,12 @@ body.is-transitioning .app { pointer-events: none; }
 }
 .menu-item.is-active .mi-cursor,
 .menu-item.is-active .mi-meta { opacity: 1; transform: none; }
-.menu-item.is-active .mi-num { color: var(--ember); }
+.menu-item.is-active .mi-star {
+  color: var(--ember);
+  opacity: 1;
+  transform: scale(1.35) rotate(90deg);   /* gira 90° e volta à mesma forma */
+  filter: drop-shadow(0 0 6px rgba(233, 196, 160, 0.7));
+}
 
 /* ==========================================================================
    Capítulos
@@ -412,3 +427,6 @@ body.is-transitioning .app { pointer-events: none; }
 .sound[aria-pressed='true']::before { background-size: 4px 100%; animation: eq 1.2s ease-in-out infinite alternate; }
 @keyframes eq { from { background-size: 4px 30%; } to { background-size: 4px 100%; } }
 .sound:hover { color: var(--ink); }
+
+.gyro[data-state='insecure'], .gyro[data-state='unavailable'], .gyro[data-state='denied'] { color: var(--ink-3); border-style: dashed; }
+.gyro[data-state='active'] { color: var(--ember); }

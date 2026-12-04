@@ -5,5 +5,10 @@
 - [x] Compensação de paisagem
 - [x] Botão de permissão no iOS (só em telas de toque)
 - [x] Parallax do DOM via variáveis CSS `--px/--py`
+- [x] v0.6: servidor de desenvolvimento em HTTPS (`@vitejs/plugin-basic-ssl`) e aberto na rede: sem HTTPS o celular não entrega o sensor
+- [x] v0.6: aviso visível do estado do sensor (ativar, ativo, precisa de https, sem sensor, permissão negada)
+- [x] v0.6: fallback para `deviceorientationabsolute` e detecção de "nenhum evento chegou"
+- [x] v0.6: referência deriva bem mais devagar (~20 s, antes ~4 s, que anulava o efeito) e curso de ±20°
+- [x] v0.6: toque duplo re-centraliza
 - [ ] Testar em iPhone e Android reais
 - [ ] Efeito extra de hover sobre o próprio buraco (ex.: cursor "puxado" pela gravidade)

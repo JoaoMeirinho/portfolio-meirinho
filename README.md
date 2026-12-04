@@ -1,7 +1,7 @@
 # portfolio-meirinho
 
 Portfólio pessoal do João Meirinho: storytelling semi-gameficado em volta de um buraco negro
-renderizado em tempo real (WebGL2). Protótipo v0.5.
+renderizado em tempo real (WebGL2). Protótipo v0.6.
 
 ![Home](docs/screenshots/d-home.png)
 
@@ -9,7 +9,8 @@ renderizado em tempo real (WebGL2). Protótipo v0.5.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
+npm run dev          # https://localhost:5173 (e https://IP-DO-PC:5173 na rede; aceite o aviso de certificado)
+npm run dev:http     # mesmo servidor em HTTP (o giroscópio do celular não funciona assim)
 npm run build        # gera dist/ (GitHub Pages)
 npm run build:single # gera dist-single/index.html (um arquivo só, para preview)
 ```

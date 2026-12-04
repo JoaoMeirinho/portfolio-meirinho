@@ -24,14 +24,25 @@ const audio = createAudio(document.getElementById('sound'));
 
 // ---------- movimento (mouse / giroscópio) ----------
 const gyroBtn = document.getElementById('gyro');
+// o mesmo botão serve de aviso: mostra o estado do sensor e some quando não precisa
+let gyroAction = null, gyroHide = 0;
+const gyroMsg = {
+  'need-permission': ['◎ ativar giroscópio', 0],
+  active: ['◉ giroscópio ativo', 1800],
+  insecure: ['○ giroscópio precisa de https', 6000],
+  unavailable: ['○ sem sensor de movimento', 4000],
+  denied: ['○ permissão negada', 4000],
+};
+gyroBtn.addEventListener('click', async () => { if (gyroAction) { const a = gyroAction; gyroAction = null; await a(); } });
 const tilt = createMotion({
-  onGyroButtonNeeded: (request) => {
+  onStatus: (state, action) => {
+    const [text, hideAfter] = gyroMsg[state] ?? ['', 1];
+    gyroAction = action ?? null;
+    gyroBtn.textContent = text;
+    gyroBtn.dataset.state = state;
     gyroBtn.hidden = false;
-    gyroBtn.addEventListener('click', async () => {
-      const ok = await request();
-      gyroBtn.textContent = ok ? '◉ giroscópio ativo' : '○ sem permissão';
-      setTimeout(() => { gyroBtn.hidden = true; }, 1600);
-    });
+    clearTimeout(gyroHide);
+    if (hideAfter) gyroHide = setTimeout(() => { gyroBtn.hidden = true; }, hideAfter);
   },
 });
 const hint = document.getElementById('hint');
