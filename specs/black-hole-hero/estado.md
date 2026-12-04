@@ -10,10 +10,17 @@
 Layouts v0.2: home desktop `offX = aspect*0.2` (buraco à direita), capítulo `offX = -aspect*0.3`
 (buraco à esquerda, texto à direita), celular com o buraco um pouco à direita no topo.
 
+Desempenho (v0.3): perfis em `this.q` no construtor do `BlackHole`
+(passos, `dtK`, DPR máx., escala inicial/mín./máx., tamanho do cubemap e da textura do disco).
+`#bakeSky()` e `#bakeDisk()` rodam uma vez no init. Abra o site com `?debug` para ver fps,
+escala, resolução interna e se entrou no modo 30fps.
+
 ## Problemas conhecidos
+- No modo 30fps o renderer não volta para 60 sozinho (precisa recarregar a página).
 - A Via Láctea lenteada forma anéis grandes e tênues em volta do buraco; é físico, mas pode
   competir com o disco. Ajustável em `sky()` (intensidade 0.15, largura da faixa 0.02).
 - Anel de fótons pontilhado (aliasing) principalmente no celular.
+- Estrelas não cintilam mais (céu pré-renderizado).
 - No celular, o título lenteado aparece pouco legível (fica no anel). Talvez trocar por palavra menor
   ou posicionar acima do buraco.
 - Screenshots foram feitas em Chromium headless com renderização por software: lá a resolução

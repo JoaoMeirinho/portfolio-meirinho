@@ -1,4 +1,4 @@
-import { vertexShader, fragmentShader } from './shader.js';
+import { vertexShader, fragmentShader, skyBakeShader, diskBakeShader } from './shader.js';
 import { createTitleCanvas } from './titleTexture.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -13,8 +13,14 @@ export class BlackHole {
     this.mobile = mobile;
     this.gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     this.ok = !!this.gl;
-    // escala de resolução interna (adaptativa conforme FPS)
-    this.scale = mobile ? 0.6 : 0.75;
+    // Qualidade por perfil. No celular: menos passos, passo maior, DPR limitado
+    // e piso de resolução (abaixo disso fica pixelado; preferimos cair para 30fps).
+    this.q = mobile
+      ? { steps: 96, dtK: 0.1, dprMax: 1.5, scale: 0.7, min: 0.5, max: 0.85, sky: 1024, disk: [1024, 256] }
+      : { steps: 200, dtK: 0.075, dprMax: 2, scale: 0.75, min: 0.4, max: 0.9, sky: 1024, disk: [2048, 512] };
+    this.scale = this.q.scale;
+    this.halfRate = false;   // renderiza 1 a cada 2 frames quando o aparelho não aguenta
+    this.frameIndex = 0;
     this.state = { tiltX: 0, tiltY: 0, offX: 0, offY: 0, zoom: 1.3, warp: 1, hover: 0, titleAlpha: 1, titleW: 44, titleY: 0 };
     this.target = { ...this.state, warp: 0 };
     this.frameTimes = [];
@@ -31,24 +37,36 @@ export class BlackHole {
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
       return s;
     };
-    const prog = gl.createProgram();
-    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vertexShader));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fragmentShader(this.mobile ? 130 : 200)));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-    gl.useProgram(prog);
-    this.prog = prog;
+    const vs = compile(gl.VERTEX_SHADER, vertexShader);
+    const link = (fsSrc) => {
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+      gl.bindAttribLocation(prog, 0, 'aPos');
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      return prog;
+    };
 
-    // triângulo que cobre a tela inteira
+    // triângulo que cobre a tela inteira (atributo 0 em todos os programas)
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'aPos');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    // pré-renderiza céu e disco (uma vez só)
+    const t0 = performance.now();
+    this.skyTex = this.#bakeSky(link(skyBakeShader), this.q.sky);
+    this.diskTex = this.#bakeDisk(link(diskBakeShader), ...this.q.disk);
+    this.bakeMs = Math.round(performance.now() - t0);
+
+    const prog = link(fragmentShader(this.q.steps, this.q.dtK.toFixed(3)));
+    gl.useProgram(prog);
+    this.prog = prog;
 
     this.u = {};
-    for (const n of ['uRes', 'uTime', 'uTilt', 'uOffset', 'uZoom', 'uWarp', 'uHover', 'uTitle', 'uTitleAlpha', 'uTitleAspect', 'uTitleW', 'uTitleY']) {
+    for (const n of ['uRes', 'uTime', 'uTilt', 'uOffset', 'uZoom', 'uWarp', 'uHover', 'uTitle', 'uTitleAlpha', 'uTitleAspect', 'uTitleW', 'uTitleY', 'uSky', 'uDisk']) {
       this.u[n] = gl.getUniformLocation(prog, n);
     }
 
@@ -60,9 +78,61 @@ export class BlackHole {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.setTitle('MEIRINHO');
     gl.uniform1i(this.u.uTitle, 0);
+    gl.uniform1i(this.u.uSky, 1);
+    gl.uniform1i(this.u.uDisk, 2);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_CUBE_MAP, this.skyTex);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.diskTex);
+    gl.activeTexture(gl.TEXTURE0);
 
     this.resize();
     addEventListener('resize', () => this.resize());
+  }
+
+  #bakeSky(prog, size) {
+    const gl = this.gl;
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_CUBE_MAP, tex);
+    gl.texStorage2D(gl.TEXTURE_CUBE_MAP, Math.floor(Math.log2(size)) + 1, gl.RGBA8, size, size);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.useProgram(prog);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uSize'), size);
+    const uFace = gl.getUniformLocation(prog, 'uFace');
+    gl.viewport(0, 0, size, size);
+    for (let f = 0; f < 6; f++) {
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, tex, 0);
+      gl.uniform1i(uFace, f);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(fb);
+    gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
+    gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return tex;
+  }
+
+  #bakeDisk(prog, w, h) {
+    const gl = this.gl;
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);        // ângulo dá a volta
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.useProgram(prog);
+    gl.uniform2f(gl.getUniformLocation(prog, 'uSize'), w, h);
+    gl.viewport(0, 0, w, h);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(fb);
+    return tex;
   }
 
   async setTitle(text) {
@@ -82,7 +152,7 @@ export class BlackHole {
   }
 
   resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, this.q?.dprMax ?? 2);
     const w = Math.max(1, Math.floor(innerWidth * dpr * this.scale));
     const h = Math.max(1, Math.floor(innerHeight * dpr * this.scale));
     this.canvas.width = w;
@@ -96,14 +166,23 @@ export class BlackHole {
     return { x: innerWidth / 2 + which.offX * H, y: H / 2 - which.offY * H };
   }
 
-  // reduz a resolução se o aparelho não aguentar ~45fps
+  // Qualidade adaptativa: mede o tempo médio entre frames (mediana de 30) e
+  // 1) baixa a resolução até o piso; 2) no piso, passa a renderizar a 30fps
+  //    (o canvas é reaproveitado no frame seguinte); 3) sobe de volta se sobrar folga.
   #adapt(dt) {
     this.frameTimes.push(dt);
-    if (this.frameTimes.length < 40) return;
-    const avg = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length;
+    if (this.frameTimes.length < 30) return;
+    const sorted = [...this.frameTimes].sort((a, b) => a - b);
+    const med = sorted[sorted.length >> 1];
     this.frameTimes.length = 0;
-    if (avg > 22 && this.scale > 0.3) { this.scale -= 0.08; this.resize(); }
-    else if (avg < 12 && this.scale < (this.mobile ? 0.6 : 0.8)) { this.scale += 0.04; this.resize(); }
+    const { min, max } = this.q;
+    if (med > 21) {
+      this.locked = true;   // depois de cair, não volta a subir (evita oscilar)
+      if (this.scale > min + 0.001) { this.scale = Math.max(min, this.scale - 0.1); this.resize(); }
+      else this.halfRate = true;
+    } else if (med < 17.5 && !this.locked && this.scale < max - 0.001) {
+      this.scale = Math.min(max, this.scale + 0.05); this.resize();
+    }
   }
 
   frame(time, dt) {
@@ -112,7 +191,10 @@ export class BlackHole {
     for (const key in t) s[key] = lerp(s[key], t[key], key === 'warp' ? k * 1.4 : k);
     if (!this.ok) return;
     this.#adapt(dt);
+    // a 30fps o frame ímpar não redesenha (o canvas mantém a imagem anterior)
+    if (this.halfRate && (this.frameIndex++ & 1)) return;
     const gl = this.gl, u = this.u;
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.uniform2f(u.uRes, this.canvas.width, this.canvas.height);
     gl.uniform1f(u.uTime, time / 1000);
     gl.uniform2f(u.uTilt, s.tiltX, s.tiltY);

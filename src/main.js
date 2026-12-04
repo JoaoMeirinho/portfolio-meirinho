@@ -148,11 +148,28 @@ addEventListener('keydown', (e) => {
   }
 });
 
+// ---------- painel de desempenho (abra com ?debug na URL) ----------
+const debug = /[?&]debug\b/.test(location.search) ? document.createElement('pre') : null;
+if (debug) {
+  debug.className = 'debug';
+  document.body.appendChild(debug);
+}
+let fpsAcc = 0, fpsN = 0, fpsT = 0;
+
 // ---------- loop principal ----------
+// (requestAnimationFrame já pausa sozinho quando a aba está oculta)
 let last = performance.now();
 function loop(now) {
-  const dt = Math.min(64, now - last);
+  const raw = now - last;
+  const dt = Math.min(64, raw);
   last = now;
+  if (debug) {
+    fpsAcc += raw; fpsN++;
+    if (now - fpsT > 500) {
+      debug.textContent = `${Math.round(1000 / (fpsAcc / fpsN))} fps · escala ${bh.scale?.toFixed(2)} · ${bh.canvas.width}×${bh.canvas.height}${bh.halfRate ? ' · 30fps' : ''}\nbake ${bh.bakeMs}ms · ${isTouch ? 'mobile' : 'desktop'} · passos ${bh.q?.steps}`;
+      fpsAcc = 0; fpsN = 0; fpsT = now;
+    }
+  }
   bh.target.tiltX = tilt.x;
   bh.target.tiltY = tilt.y;
   bh.frame(now, dt);

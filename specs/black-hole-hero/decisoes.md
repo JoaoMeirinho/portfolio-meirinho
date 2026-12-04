@@ -18,4 +18,17 @@
 - **v0.2 céu:** estrelas geradas por célula de grade 3D na direção do raio (sem textura),
   brilho `pow(h, 14)` para ter poucas estrelas fortes e muitas fracas. A Via Láctea passa pela
   cena e aparece lenteada em volta do buraco (anel de Einstein).
+- **v0.3 desempenho (João: "no celular está pesado e pixelado"):**
+  - O pixelado vinha da resolução adaptativa caindo até 0.3× para compensar o custo. Agora o
+    custo por pixel caiu e a resolução tem **piso** (0.5× no celular); se ainda não der, o
+    renderer passa a desenhar **1 frame a cada 2** (30fps) em vez de pixelar mais.
+  - O céu não depende do tempo (só da direção), então vira um **cubemap** gerado uma vez.
+    Perde-se a cintilação das estrelas, ganha-se ~20 ruídos por pixel a menos.
+  - O ruído do disco vira textura polar com `REPEAT` no ângulo; a rotação diferencial continua
+    sendo aplicada no shader deslocando o ângulo de leitura.
+  - Céu codificado em RGBA8 como `sqrt(cor/4)` para caber brilho > 1 sem banding no escuro
+    (evita depender de extensão de float).
+  - Depois de reduzir a qualidade uma vez, não sobe mais (evita oscilar).
+  - Medição (Chromium headless, render por software, tela de celular 390×844): ~1,1 → ~3,2
+    megapixels/s (~2,7× mais rápido). Em GPU de verdade a proporção deve ser parecida.
 - O `<h1>` real com o nome continua no DOM (acessibilidade/SEO); a palavra lenteada é decorativa.

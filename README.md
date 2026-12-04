@@ -1,7 +1,7 @@
 # portfolio-meirinho
 
 Portfólio pessoal do João Meirinho: storytelling semi-gameficado em volta de um buraco negro
-renderizado em tempo real (WebGL2). Protótipo v0.2.
+renderizado em tempo real (WebGL2). Protótipo v0.3.
 
 ![Home](docs/screenshots/d-home.png)
 
@@ -22,3 +22,7 @@ npm run build:single # gera dist-single/index.html (um arquivo só, para preview
 ## Documentação
 Todo o contexto de funcionalidades, decisões e pendências fica em [`specs/`](specs/README.md).
 Atualize os arquivos de lá junto com o código.
+
+## Desempenho
+Abra com `?debug` no fim da URL (ex.: `http://IP-DO-PC:5173/?debug`) para ver fps, resolução interna
+e se a qualidade adaptativa reduziu algo. Detalhes em `specs/black-hole-hero/`.

@@ -14,7 +14,8 @@ export class Dust {
   }
 
   resize() {
-    this.dpr = Math.min(devicePixelRatio || 1, 2);
+    this.dpr = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
+    this.clean = false;
     this.c.width = innerWidth * this.dpr;
     this.c.height = innerHeight * this.dpr;
   }
@@ -47,8 +48,10 @@ export class Dust {
 
   frame(dt) {
     const { ctx, dpr } = this;
+    if (!this.p.length && this.clean) return;   // nada para desenhar: não toca no canvas
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.c.width, this.c.height);
+    this.clean = !this.p.length;
     if (!this.p.length) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'lighter';

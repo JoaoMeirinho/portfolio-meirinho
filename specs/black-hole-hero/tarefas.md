@@ -18,5 +18,11 @@
 - [x] v0.2: título lenteado desligado (titleAlpha 0), mecanismo mantido
 - [ ] Anel de fótons ainda serrilhado em resolução baixa: suavizar (supersampling no anel ou blur)
 - [ ] Bloom/glow pós-processado (hoje é só tonemapping)
-- [ ] Testar desempenho em celulares reais (iPhone, Android médio)
-- [ ] Pausar render quando a aba estiver oculta / reduzir em `prefers-reduced-motion`
+- [x] v0.3: céu (Via Láctea + estrelas) pré-renderizado uma vez num cubemap 1024² com mipmaps
+- [x] v0.3: ruído do disco pré-renderizado numa textura polar (ângulo × raio), girada no shader
+- [x] v0.3: laço do raio otimizado (sem pow, névoa só perto do disco, sai cedo quando o raio já escapou)
+- [x] v0.3: perfil mobile: 96 passos, passo maior, DPR máx. 1.5, resolução com piso 0.5 e queda para 30fps
+- [x] v0.3: painel de desempenho com `?debug` na URL
+- [ ] Testar desempenho em celulares reais (iPhone, Android médio) com `?debug`
+- [x] Pausar quando a aba está oculta (o requestAnimationFrame já pausa sozinho)
+- [ ] Reduzir animação em `prefers-reduced-motion`
