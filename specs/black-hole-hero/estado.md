@@ -10,8 +10,9 @@
 Layouts v0.2: home desktop `offX = aspect*0.2` (buraco à direita), capítulo `offX = -aspect*0.3`
 (buraco à esquerda, texto à direita), celular com o buraco um pouco à direita no topo.
 
-Desempenho (v0.3): perfis em `this.q` no construtor do `BlackHole`
-(passos, `dtK`, DPR máx., escala inicial/mín./máx., tamanho do cubemap e da textura do disco).
+Desempenho: perfis em `this.q` no construtor do `BlackHole` (passos, `dtK`, DPR máx.,
+`budget` de pixels da cena, escala mínima, cubemap, textura do disco, amostras de volume, bloom).
+Canvas = resolução real; `rtScene` = cena em `scale` (o painel `?debug` mostra as duas).
 `#bakeSky()` e `#bakeDisk()` rodam uma vez no init. Abra o site com `?debug` para ver fps,
 escala, resolução interna e se entrou no modo 30fps.
 

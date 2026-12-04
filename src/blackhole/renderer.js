@@ -16,14 +16,19 @@ export class BlackHole {
     // Qualidade por perfil. No celular: menos passos, passo maior, DPR limitado
     // e piso de resolução (abaixo disso fica pixelado; preferimos cair para 30fps).
     this.q = mobile
-      ? { steps: 96, dtK: 0.1, dprMax: 1.5, scale: 0.7, min: 0.5, max: 0.85, sky: 1024, disk: [2048, 512], diskSamples: 2, bloom: 0.45 }
-      : { steps: 200, dtK: 0.075, dprMax: 2, scale: 0.75, min: 0.4, max: 0.9, sky: 1024, disk: [4096, 1024], diskSamples: 5, bloom: 0.55 };
-    this.scale = this.q.scale;
+      ? { steps: 96, dtK: 0.1, dprMax: 2, budget: 1.1e6, min: 0.55, sky: 1024, disk: [2048, 512], diskSamples: 2, bloom: 0.45 }
+      : { steps: 200, dtK: 0.075, dprMax: 2, budget: 2.2e6, min: 0.5, sky: 1024, disk: [4096, 1024], diskSamples: 5, bloom: 0.55 };
+    // v0.5: o canvas fica na resolução real da tela (até dprMax). Só a cena 3D é
+    // calculada em escala interna, definida por um orçamento de pixels, e depois
+    // ampliada com filtro bicúbico (sem blocos). Grão e composição saem em resolução cheia.
+    this.scale = 1;
+    this.warmup = 90;        // ignora os primeiros frames (compilação, intro) na adaptação
     this.halfRate = false;   // renderiza 1 a cada 2 frames quando o aparelho não aguenta
     this.frameIndex = 0;
     this.state = { tiltX: 0, tiltY: 0, offX: 0, offY: 0, zoom: 1.3, warp: 1, hover: 0, titleAlpha: 1, titleW: 44, titleY: 0 };
     this.target = { ...this.state, warp: 0 };
     this.frameTimes = [];
+    this.good = 0;
     if (!this.ok) return;
     this.#init();
   }
@@ -67,7 +72,7 @@ export class BlackHole {
     this.prog = prog;
 
     this.u = {};
-    for (const n of ['uRes', 'uTime', 'uTilt', 'uOffset', 'uZoom', 'uWarp', 'uHover', 'uTitle', 'uTitleAlpha', 'uTitleAspect', 'uTitleW', 'uTitleY', 'uSky', 'uDisk']) {
+    for (const n of ['uRes', 'uTime', 'uTilt', 'uOffset', 'uZoom', 'uWarp', 'uHover', 'uTitle', 'uTitleAlpha', 'uTitleAspect', 'uTitleW', 'uTitleY', 'uSky', 'uDisk', 'uDiskSize']) {
       this.u[n] = gl.getUniformLocation(prog, n);
     }
 
@@ -81,6 +86,7 @@ export class BlackHole {
     gl.uniform1i(this.u.uTitle, 0);
     gl.uniform1i(this.u.uSky, 1);
     gl.uniform1i(this.u.uDisk, 2);
+    gl.uniform2f(this.u.uDiskSize, this.diskSize[0], this.diskSize[1]);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, this.skyTex);
     gl.activeTexture(gl.TEXTURE2);
@@ -143,8 +149,9 @@ export class BlackHole {
     const gl = this.gl;
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);   // sem mipmap: a emenda do ângulo geraria uma linha
+    gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(w, h))) + 1, gl.RGBA8, w, h);
+    // com mipmaps; o shader escolhe o nível com textureLod (ver diskVolume)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);        // ângulo dá a volta
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -157,6 +164,9 @@ export class BlackHole {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.deleteFramebuffer(fb);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    this.diskSize = [w, h];
     return tex;
   }
 
@@ -176,13 +186,21 @@ export class BlackHole {
     } catch { /* fonte de fallback */ }
   }
 
-  resize() {
+  resize(keepScale = false) {
     const dpr = Math.min(devicePixelRatio || 1, this.q?.dprMax ?? 2);
-    const w = Math.max(1, Math.floor(innerWidth * dpr * this.scale));
-    const h = Math.max(1, Math.floor(innerHeight * dpr * this.scale));
-    this.canvas.width = w;
-    this.canvas.height = h;
-    if (this.gl && this.post) this.#makeTargets(w, h);
+    const cw = Math.max(1, Math.floor(innerWidth * dpr));
+    const ch = Math.max(1, Math.floor(innerHeight * dpr));
+    if (this.canvas.width !== cw || this.canvas.height !== ch) {
+      this.canvas.width = cw;
+      this.canvas.height = ch;
+    }
+    // escala máxima pelo orçamento de pixels; a adaptação só desce a partir dela
+    this.maxScale = Math.min(1, Math.sqrt((this.q?.budget ?? 2e6) / (cw * ch)));
+    if (!keepScale) { this.scale = this.maxScale; this.warmup = 60; this.frameTimes.length = 0; }
+    this.scale = Math.min(this.scale, this.maxScale);
+    const w = Math.max(1, Math.round(cw * this.scale));
+    const h = Math.max(1, Math.round(ch * this.scale));
+    if (this.gl && this.post && (!this.rtScene || this.rtScene.w !== w || this.rtScene.h !== h)) this.#makeTargets(w, h);
   }
 
   /** Posição do centro do buraco em pixels CSS (usado pela transição). */
@@ -191,23 +209,28 @@ export class BlackHole {
     return { x: innerWidth / 2 + which.offX * H, y: H / 2 - which.offY * H };
   }
 
-  // Qualidade adaptativa: mede o tempo médio entre frames (mediana de 30) e
-  // 1) baixa a resolução até o piso; 2) no piso, passa a renderizar a 30fps
-  //    (o canvas é reaproveitado no frame seguinte); 3) sobe de volta se sobrar folga.
+  // Qualidade adaptativa (mediana de 30 intervalos entre frames, depois do aquecimento):
+  // 1) se passar de ~21 ms, baixa a escala da cena em passos de 0.08 até o piso;
+  // 2) no piso, passa a desenhar a 30fps;
+  // 3) se ficar 4 janelas seguidas folgado (< 17.5 ms), sobe um pouco (até o orçamento).
   #adapt(dt) {
+    if (this.warmup > 0) { this.warmup--; return; }
     this.frameTimes.push(dt);
     if (this.frameTimes.length < 30) return;
     const sorted = [...this.frameTimes].sort((a, b) => a - b);
     const med = sorted[sorted.length >> 1];
     this.frameTimes.length = 0;
-    const { min, max } = this.q;
+    const min = Math.min(this.q.min, this.maxScale);
     if (med > 21) {
-      this.locked = true;   // depois de cair, não volta a subir (evita oscilar)
-      if (this.scale > min + 0.001) { this.scale = Math.max(min, this.scale - 0.1); this.resize(); }
+      this.good = 0;
+      if (this.scale > min + 0.001) { this.scale = Math.max(min, this.scale - 0.08); this.resize(true); this.warmup = 20; }
       else this.halfRate = true;
-    } else if (med < 17.5 && !this.locked && this.scale < max - 0.001) {
-      this.scale = Math.min(max, this.scale + 0.05); this.resize();
-    }
+    } else if (med < 17.5) {
+      if (++this.good >= 4 && this.scale < this.maxScale - 0.001) {
+        this.good = 0;
+        this.scale = Math.min(this.maxScale, this.scale + 0.04); this.resize(true); this.warmup = 20;
+      }
+    } else this.good = 0;
   }
 
   frame(time, dt) {
@@ -219,7 +242,7 @@ export class BlackHole {
     // a 30fps o frame ímpar não redesenha (o canvas mantém a imagem anterior)
     if (this.halfRate && (this.frameIndex++ & 1)) return;
     const gl = this.gl, u = this.u;
-    const W = this.canvas.width, H = this.canvas.height;
+    const W = this.rtScene.w, H = this.rtScene.h;
     gl.useProgram(this.prog);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.rtScene.fb);
     gl.viewport(0, 0, W, H);
@@ -269,13 +292,16 @@ export class BlackHole {
     // 3) composição na tela
     gl.useProgram(P.comp);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, W, H);
+    const CW = this.canvas.width, CH = this.canvas.height;
+    gl.viewport(0, 0, CW, CH);
     gl.bindTexture(gl.TEXTURE_2D, this.rtScene.tex);
     gl.activeTexture(gl.TEXTURE4);
     gl.bindTexture(gl.TEXTURE_2D, A.tex);
     gl.uniform1i(loc(P.comp, 'uScene'), 3);
     gl.uniform1i(loc(P.comp, 'uBloom'), 4);
-    gl.uniform2f(loc(P.comp, 'uRes'), W, H);
+    gl.uniform2f(loc(P.comp, 'uRes'), CW, CH);
+    gl.uniform2f(loc(P.comp, 'uSrcRes'), W, H);
+    gl.uniform1f(loc(P.comp, 'uTime'), performance.now() / 1000);
     gl.uniform1f(loc(P.comp, 'uStrength'), this.q.bloom * (1 + this.state.warp * 0.8));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);

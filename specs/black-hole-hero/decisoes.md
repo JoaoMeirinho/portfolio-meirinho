@@ -40,4 +40,12 @@
   mantêm o movimento sem acumular cisalhamento.
 - Medição v0.4 (Chromium headless por software, 292×633): ~12 fps contra ~15 fps na v0.3
   (~20% mais custo por bloom + volume). A queda adaptativa da v0.3 continua valendo.
+- **v0.5 nitidez (João: "roda bem, mas está bem pixelado"):** o pixelado tinha três causas:
+  (1) o canvas inteiro era desenhado pequeno e esticado pelo navegador, junto com o grão, que
+  virava blocos; (2) a escala começava baixa (0.6–0.75 × DPR limitado a 1.5 no celular);
+  (3) a adaptação travava na qualidade baixa se os primeiros frames (compilação, abertura)
+  fossem lentos. Agora a cena é calculada numa textura dimensionada por orçamento de pixels e a
+  composição final (bicúbico + bloom + grão) roda na resolução real da tela.
+- **Mipmap do disco com `textureLod`:** o nível vem da distância até a câmera e da inclinação do
+  raio. Com `texture()` normal, a emenda do ângulo (0 ↔ 2π) geraria uma linha visível.
 - O `<h1>` real com o nome continua no DOM (acessibilidade/SEO); a palavra lenteada é decorativa.

@@ -28,6 +28,11 @@
 - [x] v0.4: emissão proporcional à densidade (vazios escuros entre nuvens)
 - [x] v0.4: rotação com duas fases em crossfade (flow map) para a textura não virar só risco com o tempo
 - [x] v0.4: bloom de câmera (ver `imersao`)
+- [x] v0.5: canvas na resolução real da tela (DPR até 2); só a cena 3D em escala interna
+- [x] v0.5: escala inicial por orçamento de pixels (2,2 MP desktop, 1,1 MP celular) em vez de 0.6–0.75 fixo
+- [x] v0.5: ampliação bicúbica (Catmull-Rom) na composição; grão de filme em resolução cheia
+- [x] v0.5: mipmaps na textura do disco com nível calculado no shader (sem moiré, sem emenda)
+- [x] v0.5: adaptação ignora os primeiros frames e pode voltar a subir (4 janelas folgadas)
 - [ ] Testar desempenho em celulares reais (iPhone, Android médio) com `?debug`
 - [x] Pausar quando a aba está oculta (o requestAnimationFrame já pausa sozinho)
 - [ ] Reduzir animação em `prefers-reduced-motion`

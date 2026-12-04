@@ -31,7 +31,11 @@ uniform float uTitleAspect;
 uniform float uTitleY;
 uniform float uTitleW;
 uniform samplerCube uSky;  // céu pré-renderizado (codificado: sqrt(cor/4))
-uniform sampler2D uDisk;   // ruído do disco pré-renderizado em coordenadas polares (ângulo, raio)
+uniform sampler2D uDisk;
+uniform vec2 uDiskSize;   // tamanho da textura do disco (para escolher o mipmap)
+vec3 gCam;               // posição da câmera (global para o cálculo do mipmap)
+float gPx;               // tamanho angular de um pixel
+float gLod;              // nível de mipmap do cruzamento atual   // ruído do disco pré-renderizado em coordenadas polares (ângulo, raio)
 
 out vec4 outColor;
 
@@ -65,8 +69,10 @@ vec4 diskNoise(float ang, float r) {
   float y = (r - DISK_R0) / (R_OUT - DISK_R0);
   float a1 = ang + base + (omega - omegaRef) * spin * t1 * FLOW_P;
   float a2 = ang + base + (omega - omegaRef) * spin * t2 * FLOW_P + 1.7;  // fase 2 lê outro trecho
-  vec4 n1 = texture(uDisk, vec2(a1 / (2.0 * PI), y));
-  vec4 n2 = texture(uDisk, vec2(a2 / (2.0 * PI), y));
+  // textureLod com nível calculado (e não texture()): evita moiré nas partes
+  // distantes e não cria a linha na emenda do ângulo que o mipmap automático criaria
+  vec4 n1 = textureLod(uDisk, vec2(a1 / (2.0 * PI), y), gLod);
+  vec4 n2 = textureLod(uDisk, vec2(a2 / (2.0 * PI), y), gLod);
   float w = abs(2.0 * t1 - 1.0);
   return mix(n1, n2, w);
 }
@@ -101,6 +107,10 @@ vec3 diskVolume(vec3 hit, vec3 v, out float alpha) {
   float Hmax = (0.02 + 0.022 * rh) * 1.8;
   float L = min(2.0 * Hmax / max(abs(v.y), 0.03), 2.2);
   float seg = L / float(DISK_SAMPLES);
+  // quanto do disco cabe num pixel aqui → nível de mipmap
+  float texel = max(2.0 * PI * rh / uDiskSize.x, (R_OUT - DISK_R0) / uDiskSize.y);
+  float pxWorld = gPx * length(hit - gCam) / sqrt(max(abs(v.y), 0.04));
+  gLod = clamp(log2(pxWorld / texel), 0.0, 7.0);
   vec3 p = hit - v * (L * 0.5 - seg * 0.5);
   vec3 col = vec3(0.0);
   float trans = 1.0;
@@ -159,6 +169,9 @@ void main() {
   vec2 ruv = mat2(cos(roll), sin(roll), -sin(roll), cos(roll)) * uv;
   vec3 dir = normalize(fwd * uZoom + right * ruv.x + up * ruv.y);
 
+  gCam = camPos;
+  gPx = 1.0 / (uRes.y * uZoom);
+  gLod = 0.0;
   vec3 pos = camPos;
   vec3 vel = dir;
   vec3 hv = cross(pos, vel);
@@ -226,7 +239,6 @@ void main() {
   col = pow(col, vec3(0.95, 1.0, 1.06));     // leve calor nas altas
   vec2 sv = gl_FragCoord.xy / uRes - 0.5;
   col *= 1.0 - dot(sv, sv) * 0.6;
-  col += (hash13(vec3(gl_FragCoord.xy, fract(uTime) * 100.0)) - 0.5) * 0.018;
   outColor = vec4(max(col, 0.0), 1.0);
 }
 `;
@@ -403,19 +415,54 @@ void main() {
 }
 `;
 
+// Composição em resolução cheia. A cena (menor) é ampliada com Catmull-Rom
+// (bicúbico de 9 leituras usando o filtro linear do hardware): fica nítido e sem
+// blocos. O grão de filme é aplicado aqui, por pixel real da tela.
 export const compositeShader = /* glsl */ `#version 300 es
-precision mediump float;
+precision highp float;
 uniform sampler2D uScene;
 uniform sampler2D uBloom;
 uniform vec2 uRes;
+uniform vec2 uSrcRes;
 uniform float uStrength;
+uniform float uTime;
 out vec4 outColor;
+
+vec3 catmullRom(sampler2D tex, vec2 uv, vec2 texSize) {
+  vec2 samplePos = uv * texSize;
+  vec2 tc1 = floor(samplePos - 0.5) + 0.5;
+  vec2 f = samplePos - tc1;
+  vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+  vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+  vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));
+  vec2 w3 = f * f * (-0.5 + 0.5 * f);
+  vec2 w12 = w1 + w2;
+  vec2 off12 = w2 / w12;
+  vec2 tc0 = (tc1 - 1.0) / texSize;
+  vec2 tc3 = (tc1 + 2.0) / texSize;
+  vec2 tc12 = (tc1 + off12) / texSize;
+  vec3 r = vec3(0.0);
+  r += texture(tex, vec2(tc0.x, tc0.y)).rgb * w0.x * w0.y;
+  r += texture(tex, vec2(tc12.x, tc0.y)).rgb * w12.x * w0.y;
+  r += texture(tex, vec2(tc3.x, tc0.y)).rgb * w3.x * w0.y;
+  r += texture(tex, vec2(tc0.x, tc12.y)).rgb * w0.x * w12.y;
+  r += texture(tex, vec2(tc12.x, tc12.y)).rgb * w12.x * w12.y;
+  r += texture(tex, vec2(tc3.x, tc12.y)).rgb * w3.x * w12.y;
+  r += texture(tex, vec2(tc0.x, tc3.y)).rgb * w0.x * w3.y;
+  r += texture(tex, vec2(tc12.x, tc3.y)).rgb * w12.x * w3.y;
+  r += texture(tex, vec2(tc3.x, tc3.y)).rgb * w3.x * w3.y;
+  return max(r, 0.0);
+}
+
+float hash(vec2 p) { p = fract(p * vec2(443.8975, 397.2973)); p += dot(p, p.yx + 19.19); return fract(p.x * p.y); }
+
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
-  vec3 c = texture(uScene, uv).rgb;
+  vec3 c = catmullRom(uScene, uv, uSrcRes);
   vec3 b = texture(uBloom, uv).rgb;
   c += b * uStrength * vec3(1.0, 0.9, 0.78);
   c = 1.0 - (1.0 - c) * (1.0 - b * uStrength * 0.25);   // screen suave nas altas
+  c += (hash(gl_FragCoord.xy + fract(uTime * 7.0) * 113.0) - 0.5) * 0.016;   // grão fino
   outColor = vec4(c, 1.0);
 }
 `;
