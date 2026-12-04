@@ -23,6 +23,11 @@
 - [x] v0.3: laço do raio otimizado (sem pow, névoa só perto do disco, sai cedo quando o raio já escapou)
 - [x] v0.3: perfil mobile: 96 passos, passo maior, DPR máx. 1.5, resolução com piso 0.5 e queda para 30fps
 - [x] v0.3: painel de desempenho com `?debug` na URL
+- [x] v0.4: disco com espessura: o raio atravessa a fatia de gás com 5 amostras (2 no celular)
+- [x] v0.4: textura do disco com 4 canais (filamentos, estrias finas, turbulência com domain warping, espessura) e 4096×1024 (2048×512 no celular)
+- [x] v0.4: emissão proporcional à densidade (vazios escuros entre nuvens)
+- [x] v0.4: rotação com duas fases em crossfade (flow map) para a textura não virar só risco com o tempo
+- [x] v0.4: bloom de câmera (ver `imersao`)
 - [ ] Testar desempenho em celulares reais (iPhone, Android médio) com `?debug`
 - [x] Pausar quando a aba está oculta (o requestAnimationFrame já pausa sozinho)
 - [ ] Reduzir animação em `prefers-reduced-motion`

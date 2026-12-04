@@ -2,7 +2,7 @@
 // foco/hover acende a linha-cursor, abre o espaçamento do item e faz o disco do
 // buraco negro brilhar/girar mais rápido. ↑ ↓ navegam, Enter seleciona.
 
-export function attachMenu(root, bh) {
+export function attachMenu(root, bh, audio) {
   const items = [...root.querySelectorAll('.menu-item')];
   let active = -1;
 
@@ -14,6 +14,7 @@ export function attachMenu(root, bh) {
     if (!it) { bh.target.hover = 0; return; }
     it.classList.add('is-active');
     bh.target.hover = 1;
+    audio?.tick();
   };
 
   const onEnter = (e) => activate(Number(e.currentTarget.dataset.index));

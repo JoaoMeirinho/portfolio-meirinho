@@ -15,7 +15,7 @@ in vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `;
 
-export const fragmentShader = (steps, dtK) => /* glsl */ `#version 300 es
+export const fragmentShader = (steps, dtK, diskSamples) => /* glsl */ `#version 300 es
 precision highp float;
 
 uniform vec2  uRes;
@@ -37,6 +37,7 @@ out vec4 outColor;
 
 #define STEPS ${steps}
 #define DT_K ${dtK}
+#define DISK_SAMPLES ${diskSamples}
 #define PI 3.14159265
 
 float hash13(vec3 p) {
@@ -50,50 +51,91 @@ const float R_IN = 2.6;
 const float R_OUT = 17.0;
 const float DISK_R0 = R_IN * 0.8;
 
-vec3 diskSample(vec3 p, vec3 rayDir, out float alpha) {
-  float r = length(p.xz);
+// Lê o ruído do disco já girado. A rotação é diferencial (Kepler: ω ∝ r^-1.5),
+// o que cisalha a textura com o tempo. Para não virar só risco fino depois de
+// alguns minutos, usamos duas fases defasadas que se reiniciam a cada FLOW_P
+// segundos e fazemos crossfade entre elas (técnica de "flow map").
+const float FLOW_P = 24.0;
+vec4 diskNoise(float ang, float r) {
+  float spin = 0.35 + uHover * 0.25 + uWarp * 2.5;
+  float omega = 4.0 / (r * sqrt(r));
+  float omegaRef = 4.0 / (6.0 * sqrt(6.0));
+  float base = uTime * spin * omegaRef;               // parte rígida (sem cisalhar)
+  float t1 = fract(uTime / FLOW_P), t2 = fract(uTime / FLOW_P + 0.5);
+  float y = (r - DISK_R0) / (R_OUT - DISK_R0);
+  float a1 = ang + base + (omega - omegaRef) * spin * t1 * FLOW_P;
+  float a2 = ang + base + (omega - omegaRef) * spin * t2 * FLOW_P + 1.7;  // fase 2 lê outro trecho
+  vec4 n1 = texture(uDisk, vec2(a1 / (2.0 * PI), y));
+  vec4 n2 = texture(uDisk, vec2(a2 / (2.0 * PI), y));
+  float w = abs(2.0 * t1 - 1.0);
+  return mix(n1, n2, w);
+}
+
+// Densidade do gás num ponto 3D (disco com espessura e topo "fofo").
+float diskDensity(vec3 p, out vec4 nz, out float r) {
+  r = length(p.xz);
   float inner = R_IN - uWarp * 0.3;
-  if (r < inner * 0.9 || r > R_OUT) { alpha = 0.0; return vec3(0.0); }
-
-  float ang = atan(p.z, p.x);
-  float spin = uTime * (0.35 + uHover * 0.25 + uWarp * 2.5);
-  float a2 = ang + spin * 4.0 / pow(r, 1.5);          // rotação diferencial (Kepler)
-
-  // filamentos esticados ao longo da órbita: baixa frequência no ângulo, alta no raio
-  // (lidos de textura pré-renderizada: ver diskBakeShader)
-  vec3 nz = texture(uDisk, vec2(a2 / (2.0 * PI), (r - DISK_R0) / (R_OUT - DISK_R0))).rgb;
-  float streak = nz.r, fineStreak = nz.g, clumps = nz.b;
-
+  if (r < inner * 0.9 || r > R_OUT) { nz = vec4(0.0); return 0.0; }
+  nz = diskNoise(atan(p.z, p.x), r);
+  float streak = nz.r, fine = nz.g, turb = nz.b, puff = nz.a;
   float edgeIn = smoothstep(inner * 0.9, inner * 1.3, r);
-  float edgeOut = 1.0 - smoothstep(R_OUT * 0.45, R_OUT, r);
+  float edgeOut = 1.0 - smoothstep(R_OUT * 0.4, R_OUT, r);
   float t = clamp((r - inner) / (R_OUT - inner), 0.0, 1.0);
+  // espessura cresce com o raio e varia com o ruído (nuvens que sobem e descem)
+  float H = (0.02 + 0.022 * r) * (0.3 + 1.4 * puff);
+  float vertical = exp(-2.2 * (p.y * p.y) / (H * H));
+  // perto do centro: filamentos; mais longe: aglomerados turbulentos com vazios
+  float filaments = pow(streak, 2.2) * (0.3 + 1.4 * fine * fine);
+  float clumps = pow(smoothstep(0.35, 0.78, turb), 1.4) * (0.5 + 1.0 * fine);
+  float body = mix(filaments * 2.4, clumps * 1.8 + filaments * 0.5, smoothstep(0.05, 0.45, t));
+  return edgeIn * edgeOut * vertical * (0.015 + body);
+}
 
-  float density = edgeIn * edgeOut * (0.12 + 1.5 * pow(streak, 1.6) * (0.5 + 0.9 * fineStreak));
-  // poeira escura e fragmentada na parte externa
-  float outerDust = smoothstep(0.25, 0.8, t) * smoothstep(0.45, 0.7, clumps);
-  density *= 1.0 - 0.75 * outerDust;
+// Atravessa a "fatia" do disco em volta do ponto onde o raio cruzou o plano,
+// com DISK_SAMPLES amostras (2 no celular, 5 no desktop). Em ângulos rasantes o
+// raio passa por muito gás e aparecem as nuvens em relevo da referência.
+vec3 diskVolume(vec3 hit, vec3 v, out float alpha) {
+  float rh = length(hit.xz);
+  alpha = 0.0;
+  if (rh < (R_IN - uWarp * 0.3) * 0.85 || rh > R_OUT * 1.02) return vec3(0.0);
+  float Hmax = (0.02 + 0.022 * rh) * 1.8;
+  float L = min(2.0 * Hmax / max(abs(v.y), 0.03), 2.2);
+  float seg = L / float(DISK_SAMPLES);
+  vec3 p = hit - v * (L * 0.5 - seg * 0.5);
+  vec3 col = vec3(0.0);
+  float trans = 1.0;
 
-  // emissão cai com o raio (mais quente perto do horizonte)
-  float emis = pow(inner / r, 2.3) * 3.2 + 0.05;
-
-  // cores: creme quase branco por dentro, cobre/marrom por fora
-  vec3 hot = vec3(1.0, 0.93, 0.84);
-  vec3 warm = vec3(0.98, 0.72, 0.5);
-  vec3 cold = vec3(0.55, 0.32, 0.2);
-  vec3 c = mix(hot, warm, smoothstep(0.0, 0.25, t));
-  c = mix(c, cold, smoothstep(0.25, 0.85, t));
-
-  // Doppler relativístico: lado que se aproxima mais claro e mais branco
-  float beta = clamp(sqrt(0.5 / r), 0.0, 0.62);
-  vec3 tangent = normalize(vec3(-p.z, 0.0, p.x));
-  float cosT = dot(tangent, -rayDir);
+  // Doppler relativístico (avaliado uma vez por cruzamento)
+  float beta = clamp(sqrt(0.5 / rh), 0.0, 0.62);
+  vec3 tangent = normalize(vec3(-hit.z, 0.0, hit.x));
+  float cosT = dot(tangent, -v);
   float gamma = inversesqrt(1.0 - beta * beta);
   float D = 1.0 / (gamma * (1.0 - beta * cosT));
-  float boost = clamp(pow(D, 3.0), 0.08, 6.0);
-  c = mix(c * vec3(1.0, 0.72, 0.52), mix(c, vec3(1.0, 0.97, 0.94), 0.4), smoothstep(0.6, 1.6, D));
+  float boost = clamp(D * D * D, 0.08, 6.0);
 
-  alpha = clamp(density * (0.9 - 0.3 * t), 0.0, 0.92);
-  return c * emis * boost * (1.0 + uHover * 0.25 + uWarp * 1.6);
+  for (int i = 0; i < DISK_SAMPLES; i++) {
+    vec4 nz; float r;
+    float dens = diskDensity(p, nz, r);
+    if (dens > 0.002) {
+      float t = clamp((r - R_IN) / (R_OUT - R_IN), 0.0, 1.0);
+      float emis = pow(R_IN / r, 2.3) * 2.7 + 0.05;
+      vec3 hot = vec3(1.0, 0.94, 0.86);
+      vec3 warm = vec3(1.0, 0.7, 0.45);
+      vec3 cold = vec3(0.6, 0.33, 0.18);
+      vec3 c = mix(hot, warm, smoothstep(0.0, 0.22, t));
+      c = mix(c, cold, smoothstep(0.22, 0.8, t));
+      // poeira: o miolo dos aglomerados externos é mais escuro (gás denso na frente da luz)
+      c *= mix(1.0, 0.35, smoothstep(0.55, 0.9, nz.b) * smoothstep(0.2, 0.6, t));
+      c = mix(c * vec3(1.0, 0.72, 0.52), mix(c, vec3(1.0, 0.97, 0.94), 0.4), smoothstep(0.6, 1.6, D));
+      float a = 1.0 - exp(-dens * seg * 5.0);
+      // emissão proporcional à densidade: onde não há gás fica escuro (vazios entre as nuvens)
+      col += trans * a * c * emis * boost * (0.4 + 1.2 * dens) * (1.0 + uHover * 0.25 + uWarp * 1.6);
+      trans *= 1.0 - a;
+    }
+    p += v * seg;
+  }
+  alpha = clamp(1.0 - trans, 0.0, 0.97);
+  return col;
 }
 
 // ---------------------------------------------------------------- tonemap (ACES aprox.)
@@ -146,15 +188,15 @@ void main() {
       float x = R_IN / max(rc, R_IN);
       float hz = exp(-(pos.y * pos.y) / (2.0 * hh * hh)) * x * sqrt(x)
                * smoothstep(R_IN * 0.85, R_IN * 1.4, rc) * (1.0 - smoothstep(R_OUT * 0.6, R_OUT * 1.2, rc));
-      col += (1.0 - alpha) * hazeCol * hz * dt * (0.085 + uWarp * 0.1);
+      col += (1.0 - alpha) * hazeCol * hz * dt * (0.045 + uWarp * 0.1);
     }
 
     if (prev.y * pos.y < 0.0) {
       float tt = prev.y / (prev.y - pos.y);
       vec3 hit = mix(prev, pos, tt);
       float a;
-      vec3 dc = diskSample(hit, normalize(vel), a);
-      col += (1.0 - alpha) * dc * a;
+      vec3 dc = diskVolume(hit, normalize(vel), a);
+      col += (1.0 - alpha) * dc;
       alpha += (1.0 - alpha) * a;
       if (alpha > 0.985) break;
     }
@@ -312,9 +354,68 @@ void main() {
   float a = st.x * 6.28318530718;
   float r = DISK_R0 + st.y * (R_OUT - DISK_R0);
   vec2 cs = vec2(cos(a), sin(a));
-  float streak = fbm3(vec3(cs * 1.3, r * 2.6), 5);
-  float fineStreak = fbm3(vec3(cs * 3.0, r * 9.0) + 4.0, 4);
-  float clumps = fbm3(vec3(cs * r * 0.9, r * 0.6) + 9.0, 5);
-  outColor = vec4(streak, fineStreak, clumps, 1.0);
+  // R: filamentos longos ao longo da órbita (baixa freq. no ângulo, alta no raio)
+  float streak = fbm3(vec3(cs * 1.3, r * 2.6), 6);
+  // G: estrias finas
+  float fine = fbm3(vec3(cs * 4.0, r * 14.0) + 4.0, 5);
+  // B: turbulência com domain warping (aglomerados e vazios, coordenadas no plano do disco)
+  vec3 q = vec3(cs * r * 0.55, r * 0.22);
+  vec3 w = vec3(fbm3(q + 1.3, 4), fbm3(q + 5.2, 4), fbm3(q + 8.7, 4));
+  float turb = fbm3(q * 1.1 + 2.4 * w + 9.0, 6);
+  // A: espessura local (topo fofo do disco)
+  float puff = fbm3(vec3(cs * r * 1.1, r * 0.5) + 21.0, 5);
+  outColor = vec4(streak, fine, turb, puff);
+}
+`;
+
+// ================================================================ pós-processamento (bloom)
+// A cena é desenhada numa textura; as áreas mais claras são reduzidas a 1/4,
+// desfocadas (gaussiano separável) e somadas de volta: o brilho "vaza" do disco
+// como numa câmera de cinema. Em 1/4 da resolução o custo é pequeno.
+
+export const brightShader = /* glsl */ `#version 300 es
+precision mediump float;
+uniform sampler2D uSrc;
+uniform vec2 uTexel;
+out vec4 outColor;
+void main() {
+  vec2 uv = gl_FragCoord.xy * 4.0 * uTexel;
+  vec3 c = 0.25 * (texture(uSrc, uv + uTexel * vec2(-1.0, -1.0)).rgb + texture(uSrc, uv + uTexel * vec2(1.0, -1.0)).rgb
+                 + texture(uSrc, uv + uTexel * vec2(-1.0, 1.0)).rgb + texture(uSrc, uv + uTexel * vec2(1.0, 1.0)).rgb);
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  outColor = vec4(c * smoothstep(0.55, 1.0, l), 1.0);
+}
+`;
+
+export const blurShader = /* glsl */ `#version 300 es
+precision mediump float;
+uniform sampler2D uSrc;
+uniform vec2 uRes;
+uniform vec2 uDir;
+out vec4 outColor;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec2 d = uDir / uRes;
+  vec3 c = texture(uSrc, uv).rgb * 0.227;
+  c += (texture(uSrc, uv + d * 1.38).rgb + texture(uSrc, uv - d * 1.38).rgb) * 0.316;
+  c += (texture(uSrc, uv + d * 3.23).rgb + texture(uSrc, uv - d * 3.23).rgb) * 0.070;
+  outColor = vec4(c, 1.0);
+}
+`;
+
+export const compositeShader = /* glsl */ `#version 300 es
+precision mediump float;
+uniform sampler2D uScene;
+uniform sampler2D uBloom;
+uniform vec2 uRes;
+uniform float uStrength;
+out vec4 outColor;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec3 c = texture(uScene, uv).rgb;
+  vec3 b = texture(uBloom, uv).rgb;
+  c += b * uStrength * vec3(1.0, 0.9, 0.78);
+  c = 1.0 - (1.0 - c) * (1.0 - b * uStrength * 0.25);   // screen suave nas altas
+  outColor = vec4(c, 1.0);
 }
 `;

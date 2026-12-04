@@ -1,4 +1,4 @@
-import { vertexShader, fragmentShader, skyBakeShader, diskBakeShader } from './shader.js';
+import { vertexShader, fragmentShader, skyBakeShader, diskBakeShader, brightShader, blurShader, compositeShader } from './shader.js';
 import { createTitleCanvas } from './titleTexture.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -16,8 +16,8 @@ export class BlackHole {
     // Qualidade por perfil. No celular: menos passos, passo maior, DPR limitado
     // e piso de resolução (abaixo disso fica pixelado; preferimos cair para 30fps).
     this.q = mobile
-      ? { steps: 96, dtK: 0.1, dprMax: 1.5, scale: 0.7, min: 0.5, max: 0.85, sky: 1024, disk: [1024, 256] }
-      : { steps: 200, dtK: 0.075, dprMax: 2, scale: 0.75, min: 0.4, max: 0.9, sky: 1024, disk: [2048, 512] };
+      ? { steps: 96, dtK: 0.1, dprMax: 1.5, scale: 0.7, min: 0.5, max: 0.85, sky: 1024, disk: [2048, 512], diskSamples: 2, bloom: 0.45 }
+      : { steps: 200, dtK: 0.075, dprMax: 2, scale: 0.75, min: 0.4, max: 0.9, sky: 1024, disk: [4096, 1024], diskSamples: 5, bloom: 0.55 };
     this.scale = this.q.scale;
     this.halfRate = false;   // renderiza 1 a cada 2 frames quando o aparelho não aguenta
     this.frameIndex = 0;
@@ -61,7 +61,8 @@ export class BlackHole {
     this.diskTex = this.#bakeDisk(link(diskBakeShader), ...this.q.disk);
     this.bakeMs = Math.round(performance.now() - t0);
 
-    const prog = link(fragmentShader(this.q.steps, this.q.dtK.toFixed(3)));
+    this.post = { bright: link(brightShader), blur: link(blurShader), comp: link(compositeShader) };
+    const prog = link(fragmentShader(this.q.steps, this.q.dtK.toFixed(3), this.q.diskSamples));
     gl.useProgram(prog);
     this.prog = prog;
 
@@ -114,12 +115,36 @@ export class BlackHole {
     return tex;
   }
 
+  // texturas intermediárias: cena (resolução interna) e bloom (1/4)
+  #makeTargets(w, h) {
+    const gl = this.gl;
+    const mk = (tw, th) => {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, tw, th, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const fb = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      return { tex, fb, w: tw, h: th };
+    };
+    for (const t of [this.rtScene, this.rtA, this.rtB]) if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
+    const bw = Math.max(1, Math.ceil(w / 4)), bh = Math.max(1, Math.ceil(h / 4));
+    this.rtScene = mk(w, h);
+    this.rtA = mk(bw, bh);
+    this.rtB = mk(bw, bh);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
   #bakeDisk(prog, w, h) {
     const gl = this.gl;
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);   // sem mipmap: a emenda do ângulo geraria uma linha
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);        // ângulo dá a volta
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -157,7 +182,7 @@ export class BlackHole {
     const h = Math.max(1, Math.floor(innerHeight * dpr * this.scale));
     this.canvas.width = w;
     this.canvas.height = h;
-    this.gl?.viewport(0, 0, w, h);
+    if (this.gl && this.post) this.#makeTargets(w, h);
   }
 
   /** Posição do centro do buraco em pixels CSS (usado pela transição). */
@@ -194,8 +219,11 @@ export class BlackHole {
     // a 30fps o frame ímpar não redesenha (o canvas mantém a imagem anterior)
     if (this.halfRate && (this.frameIndex++ & 1)) return;
     const gl = this.gl, u = this.u;
-    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.uniform2f(u.uRes, this.canvas.width, this.canvas.height);
+    const W = this.canvas.width, H = this.canvas.height;
+    gl.useProgram(this.prog);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.rtScene.fb);
+    gl.viewport(0, 0, W, H);
+    gl.uniform2f(u.uRes, W, H);
     gl.uniform1f(u.uTime, time / 1000);
     gl.uniform2f(u.uTilt, s.tiltX, s.tiltY);
     gl.uniform2f(u.uOffset, s.offX, s.offY);
@@ -209,5 +237,47 @@ export class BlackHole {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.tex);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this.#bloom(W, H);
+  }
+
+  #bloom(W, H) {
+    const gl = this.gl, P = this.post, A = this.rtA, B = this.rtB;
+    const loc = (p, n) => (p._u ??= {})[n] ??= gl.getUniformLocation(p, n);
+    gl.activeTexture(gl.TEXTURE3);
+    // 1) partes claras, reduzidas para 1/4
+    gl.useProgram(P.bright);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, A.fb);
+    gl.viewport(0, 0, A.w, A.h);
+    gl.bindTexture(gl.TEXTURE_2D, this.rtScene.tex);
+    gl.uniform1i(loc(P.bright, 'uSrc'), 3);
+    gl.uniform2f(loc(P.bright, 'uTexel'), 1 / W, 1 / H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // 2) desfoque horizontal e vertical (duas vezes, raio maior na segunda)
+    gl.useProgram(P.blur);
+    gl.uniform1i(loc(P.blur, 'uSrc'), 3);
+    gl.uniform2f(loc(P.blur, 'uRes'), A.w, A.h);
+    for (const s of [1, 2.5]) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, B.fb);
+      gl.bindTexture(gl.TEXTURE_2D, A.tex);
+      gl.uniform2f(loc(P.blur, 'uDir'), s, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, A.fb);
+      gl.bindTexture(gl.TEXTURE_2D, B.tex);
+      gl.uniform2f(loc(P.blur, 'uDir'), 0, s);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    // 3) composição na tela
+    gl.useProgram(P.comp);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, W, H);
+    gl.bindTexture(gl.TEXTURE_2D, this.rtScene.tex);
+    gl.activeTexture(gl.TEXTURE4);
+    gl.bindTexture(gl.TEXTURE_2D, A.tex);
+    gl.uniform1i(loc(P.comp, 'uScene'), 3);
+    gl.uniform1i(loc(P.comp, 'uBloom'), 4);
+    gl.uniform2f(loc(P.comp, 'uRes'), W, H);
+    gl.uniform1f(loc(P.comp, 'uStrength'), this.q.bloom * (1 + this.state.warp * 0.8));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.activeTexture(gl.TEXTURE0);
   }
 }

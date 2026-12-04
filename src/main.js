@@ -10,6 +10,7 @@ import { crumble, rebuild, flash } from './transition/cosmic.js';
 import { chapters } from './content.js';
 import { homeView, chapterView } from './views.js';
 import { attachMenu } from './menu.js';
+import { createAudio } from './audio.js';
 
 const isTouch = matchMedia('(pointer: coarse)').matches;
 const root = document.documentElement;
@@ -19,6 +20,7 @@ const fx = document.getElementById('fx');
 const bh = new BlackHole(document.getElementById('bh'), { mobile: isTouch });
 if (!bh.ok) document.body.classList.add('no-webgl');
 const dust = new Dust(document.getElementById('dust'));
+const audio = createAudio(document.getElementById('sound'));
 
 // ---------- movimento (mouse / giroscópio) ----------
 const gyroBtn = document.getElementById('gyro');
@@ -33,7 +35,7 @@ const tilt = createMotion({
   },
 });
 const hint = document.getElementById('hint');
-hint.textContent = isTouch ? 'incline o celular · deslize para navegar' : 'mova o mouse · role ou use ↑ ↓ enter';
+hint.textContent = isTouch ? 'incline · deslize' : 'mova o mouse · role ou use ↑ ↓ enter';
 
 // ---------- layout do buraco negro por tela ----------
 function layoutFor(name) {
@@ -68,7 +70,7 @@ function mount(route) {
   document.body.dataset.view = route.name;
   document.title = route.name === 'home' ? 'João Meirinho · Portfólio' : `${chapters[route.index].title} · João Meirinho`;
   detachMenu?.();
-  detachMenu = route.name === 'home' ? attachMenu(el, bh) : null;
+  detachMenu = route.name === 'home' ? attachMenu(el, bh, audio) : null;
   return el;
 }
 
@@ -80,6 +82,8 @@ async function go(route, { intro = false } = {}) {
 
   if (!intro && view.firstElementChild) {
     bh.target.warp = 1;
+    bh.target.zoom *= 1.3;        // câmera "cai" em direção ao buraco
+    audio.transition();
     await crumble(view.firstElementChild, bh.center(), dust);
     flash(fx, bh.center());
   }
@@ -151,6 +155,7 @@ addEventListener('keydown', (e) => {
 // ---------- painel de desempenho (abra com ?debug na URL) ----------
 const debug = /[?&]debug\b/.test(location.search) ? document.createElement('pre') : null;
 if (debug) {
+  window.__bh = bh;
   debug.className = 'debug';
   document.body.appendChild(debug);
 }
@@ -170,10 +175,12 @@ function loop(now) {
       fpsAcc = 0; fpsN = 0; fpsT = now;
     }
   }
-  bh.target.tiltX = tilt.x;
-  bh.target.tiltY = tilt.y;
+  // leve deriva contínua da câmera: a cena nunca fica parada
+  const t = now / 1000;
+  bh.target.tiltX = tilt.x + Math.sin(t * 0.11) * 0.07;
+  bh.target.tiltY = tilt.y + Math.sin(t * 0.07 + 1.3) * 0.05;
   bh.frame(now, dt);
-  dust.frame(dt);
+  dust.frame(dt, { x: bh.state.tiltX, y: bh.state.tiltY }, now);
   // parallax do DOM
   root.style.setProperty('--px', bh.state.tiltX.toFixed(4));
   root.style.setProperty('--py', bh.state.tiltY.toFixed(4));
@@ -181,6 +188,8 @@ function loop(now) {
 }
 
 // estado inicial: buraco "formando" (warp alto) e conteúdo saindo dele
-Object.assign(bh.state, layoutFor(parseRoute().name), { warp: 1 });
+// e a câmera começa mais longe e se aproxima (abertura de cinema)
+const firstLayout = layoutFor(parseRoute().name);
+Object.assign(bh.state, firstLayout, { warp: 1, zoom: firstLayout.zoom * 0.55 });
 requestAnimationFrame(loop);
 document.fonts.ready.then(() => go(parseRoute(), { intro: true }));

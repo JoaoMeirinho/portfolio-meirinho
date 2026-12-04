@@ -388,3 +388,27 @@ body.is-transitioning .app { pointer-events: none; }
   pointer-events: none;
   white-space: pre;
 }
+
+/* botão de som (v0.4) */
+.sound {
+  font-family: var(--menu);
+  font-size: max(11px, calc(12 * var(--u)));
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: color 0.3s;
+}
+.sound::before {
+  content: '';
+  width: 14px;
+  height: 10px;
+  background: linear-gradient(90deg, currentColor 2px, transparent 2px) 0 100% / 4px 40% repeat-x;
+  opacity: 0.8;
+}
+.sound[aria-pressed='true'] { color: var(--ember); }
+.sound[aria-pressed='true']::before { background-size: 4px 100%; animation: eq 1.2s ease-in-out infinite alternate; }
+@keyframes eq { from { background-size: 4px 30%; } to { background-size: 4px 100%; } }
+.sound:hover { color: var(--ink); }

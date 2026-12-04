@@ -31,4 +31,13 @@
   - Depois de reduzir a qualidade uma vez, não sobe mais (evita oscilar).
   - Medição (Chromium headless, render por software, tela de celular 390×844): ~1,1 → ~3,2
     megapixels/s (~2,7× mais rápido). Em GPU de verdade a proporção deve ser parecida.
+- **v0.4 textura volumétrica:** em vez de pintar só o ponto onde o raio cruza o plano, o shader
+  percorre a fatia de gás em volta dele (linha reta, comprimento limitado a 2.2). Como a câmera é
+  quase rente ao disco, esse trecho cruza várias nuvens e aparece o relevo da referência. O custo
+  só existe nos 1 a 3 cruzamentos de cada raio, não nos ~100 passos do laço.
+- **Cisalhamento:** a rotação de Kepler gira o miolo mais rápido; com uma textura fixa isso vira
+  riscos cada vez mais finos. Duas leituras defasadas que reiniciam a cada 24 s, em crossfade,
+  mantêm o movimento sem acumular cisalhamento.
+- Medição v0.4 (Chromium headless por software, 292×633): ~12 fps contra ~15 fps na v0.3
+  (~20% mais custo por bloom + volume). A queda adaptativa da v0.3 continua valendo.
 - O `<h1>` real com o nome continua no DOM (acessibilidade/SEO); a palavra lenteada é decorativa.

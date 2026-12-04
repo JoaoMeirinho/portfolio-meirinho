@@ -9,6 +9,14 @@ export class Dust {
     this.c = canvas;
     this.ctx = canvas.getContext('2d');
     this.p = [];
+    // poeira ambiente em 3 profundidades: flutua devagar e se desloca com o
+    // mouse/giroscópio (quanto mais perto, mais se move) = sensação de profundidade
+    const n = matchMedia('(pointer: coarse)').matches ? 36 : 70;
+    this.amb = Array.from({ length: n }, () => ({
+      x: Math.random(), y: Math.random(), z: 0.2 + Math.random() * 0.8,
+      vx: (Math.random() - 0.5) * 0.00004, vy: -0.00002 - Math.random() * 0.00003,
+      ph: Math.random() * 6.28,
+    }));
     this.resize();
     addEventListener('resize', () => this.resize());
   }
@@ -46,14 +54,32 @@ export class Dust {
 
   get active() { return this.p.length > 0; }
 
-  frame(dt) {
+  #ambient(dt, tilt, time) {
+    const { ctx } = this;
+    const W = innerWidth, H = innerHeight;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = '#f3e2cf';
+    for (const a of this.amb) {
+      a.x = (a.x + a.vx * dt + 1) % 1;
+      a.y = (a.y + a.vy * dt + 1) % 1;
+      const px = (a.x * (W + 120) - 60) - tilt.x * a.z * a.z * 70;
+      const py = (a.y * (H + 120) - 60) - tilt.y * a.z * a.z * 50;
+      const flick = 0.6 + 0.4 * Math.sin(time * 0.0007 + a.ph);
+      ctx.globalAlpha = (0.05 + a.z * 0.22) * flick;
+      ctx.beginPath();
+      ctx.arc(px, py, 0.4 + a.z * a.z * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  frame(dt, tilt = { x: 0, y: 0 }, time = 0) {
     const { ctx, dpr } = this;
-    if (!this.p.length && this.clean) return;   // nada para desenhar: não toca no canvas
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.c.width, this.c.height);
-    this.clean = !this.p.length;
-    if (!this.p.length) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.#ambient(dt, tilt, time);
+    if (!this.p.length) return;
     ctx.globalCompositeOperation = 'lighter';
     const f = dt / 16.67;
     const next = [];
