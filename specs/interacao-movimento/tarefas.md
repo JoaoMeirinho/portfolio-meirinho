@@ -10,5 +10,6 @@
 - [x] v0.6: fallback para `deviceorientationabsolute` e detecção de "nenhum evento chegou"
 - [x] v0.6: referência deriva bem mais devagar (~20 s, antes ~4 s, que anulava o efeito) e curso de ±20°
 - [x] v0.6: toque duplo re-centraliza
+- [x] v0.7: giroscópio mais suave: passa-baixa, zona morta de 2°, curso de ±40° com curva suave, amplitude máx. 60% do mouse
 - [ ] Testar em iPhone e Android reais
 - [ ] Efeito extra de hover sobre o próprio buraco (ex.: cursor "puxado" pela gravidade)

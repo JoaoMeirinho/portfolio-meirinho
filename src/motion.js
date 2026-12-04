@@ -10,9 +10,25 @@
 
 const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
 
+// ajustes do giroscópio (fáceis de calibrar)
+const GYRO = {
+  filter: 0.06,      // passa-baixa por evento (~60/s): menor = mais suave
+  dead: 2,           // zona morta em graus
+  range: 40,         // graus de inclinação para chegar ao máximo
+  max: 0.6,          // amplitude máxima (1 = igual ao mouse)
+};
+// graus → -max..max, com zona morta e curva suave (smoothstep)
+function shape(deg) {
+  const s = Math.sign(deg);
+  const d = Math.max(0, Math.abs(deg) - GYRO.dead) / (GYRO.range - GYRO.dead);
+  const t = Math.min(1, d);
+  return s * t * t * (3 - 2 * t) * GYRO.max;
+}
+
 export function createMotion({ onStatus } = {}) {
   const tilt = { x: 0, y: 0, source: 'none' };
   let base = null;          // orientação de referência (como a pessoa segura o celular)
+  let smooth = null;        // ângulos filtrados
   let gotEvent = false;
   const touch = matchMedia('(pointer: coarse)').matches;
   const status = (s, action) => onStatus?.(s, action);
@@ -33,14 +49,20 @@ export function createMotion({ onStatus } = {}) {
     const sign = angle === -90 || angle === 270 ? -1 : 1;
     const b = landscape ? e.gamma * sign : e.beta;
     const g = landscape ? -e.beta * sign : e.gamma;
-    if (!base) base = { b, g };
+    if (!base) { base = { b, g }; smooth = { b, g }; }
     // a referência acompanha MUITO devagar a posição atual (~20 s), só para não
     // ficar travada torta se a pessoa mudar o jeito de segurar o celular
     base.b += (b - base.b) * 0.0008;
     base.g += (g - base.g) * 0.0008;
-    // ±20° de inclinação = curso completo (mesmo alcance do mouse indo de ponta a ponta)
-    tilt.x = clamp((g - base.g) / 20);
-    tilt.y = clamp((b - base.b) / 20);
+    // v0.7 (João: "altamente sensível"): resposta bem mais suave
+    //  - filtro passa-baixa nos ângulos brutos (tira tremor da mão);
+    //  - zona morta de ~2° em volta do centro;
+    //  - curso maior (±40° para o máximo) com curva suave (começa devagar);
+    //  - amplitude máxima limitada a 60% da do mouse.
+    smooth.b += (b - smooth.b) * GYRO.filter;
+    smooth.g += (g - smooth.g) * GYRO.filter;
+    tilt.x = shape(smooth.g - base.g);
+    tilt.y = shape(smooth.b - base.b);
     tilt.source = 'gyro';
   };
 
