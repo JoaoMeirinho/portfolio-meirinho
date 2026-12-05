@@ -8,3 +8,6 @@
   faziam o efeito sumir enquanto a pessoa ainda estava inclinando.
 - Baseline antiga: deriva 0.4% por evento para a posição atual: a pessoa pode mudar o jeito
   de segurar o celular sem o efeito ficar "preso" num canto.
+- **v0.11, sem botão.** Pedido do João. No Android os eventos chegam direto; no iOS a permissão
+  só pode ser pedida num gesto, então o primeiro `touchend`/`click` em qualquer lugar a pede (uma
+  vez). O antigo botão `#gyro` só aparece como aviso curto quando algo falha (http, sem sensor, negado).
