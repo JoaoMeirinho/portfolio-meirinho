@@ -10,3 +10,7 @@
   100% ao sair. As texturas do Blender não seguram a tela (entram depois com fade).
 - Câmera congelada atrás da tela (`bh.target = bh.state`) para a aproximação de abertura não
   acontecer escondida.
+- **v0.13, logo.** Redesenhada em SVG a partir das variações que o João mandou (arco + 4 barras:
+  o J é o arco e a 1ª barra com o canto curvo, o M são as outras três, 2ª e 4ª arredondadas
+  embaixo). Cores da paleta do site, não das variações: J em vazio com contorno creme, M em
+  degradê de cobre. A mesma geometria (viewBox 91,25 × 83,75) alimenta a forma do carregamento.

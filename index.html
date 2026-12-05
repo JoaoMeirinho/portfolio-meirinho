@@ -20,14 +20,34 @@
       #loader .ld-row { display: flex; gap: 14px; align-items: center; }
       #loader .ld-row i { width: 28px; height: 1px; background: rgba(237, 227, 218, 0.25); }
       #loader .ld-corner { position: absolute; font: 300 10px/1.6 system-ui, sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(237, 227, 218, 0.32); }
-      #loader .ld-tl { top: 22px; left: 24px; } #loader .ld-br { bottom: 22px; right: 24px; text-align: right; }
+      #loader .ld-tl { top: 22px; left: 24px; display: flex; align-items: center; gap: 10px; }
+      #loader .ld-tl .logo { width: 22px; height: auto; }
+      #loader .logo .lg-cap, #loader .logo .lg-j { fill: #08070a; stroke: #ede3da; stroke-width: 2.4; }
+      #loader .logo .lg-m { fill: url(#ld-m); stroke: #ede3da; stroke-width: 2.4; }
+      #loader .logo .lg-shine { display: none; } #loader .ld-br { bottom: 22px; right: 24px; text-align: right; }
       body:not(.is-ready) .app { visibility: hidden; }
     </style>
   </head>
   <body data-view="home">
     <div id="loader" role="status" aria-label="Carregando">
       <canvas id="loader-cv" aria-hidden="true"></canvas>
-      <div class="ld-corner ld-tl" aria-hidden="true">JM<br />portfólio</div>
+      <div class="ld-corner ld-tl" aria-hidden="true"><svg class="logo" viewBox="-2 -2 95.25 87.75" aria-hidden="true">
+            <defs>
+              <linearGradient id="ld-m" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f3dcc4" /><stop offset="0.55" stop-color="#e9c4a0" /><stop offset="1" stop-color="#b8835c" />
+              </linearGradient>
+              <linearGradient id="ld-shine" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff4e8" stop-opacity="0" /><stop offset="0.5" stop-color="#fff4e8" stop-opacity="0.85" /><stop offset="1" stop-color="#fff4e8" stop-opacity="0" />
+              </linearGradient>
+              <clipPath id="ld-clip"><path d="M0 19V13.75A13.75 13.75 0 0 1 13.75 0H77.5A13.75 13.75 0 0 1 91.25 13.75V19Z M0 23.75H18.75V65A18.75 18.75 0 0 1 0 83.75Z M23.75 23.75H42.5V83.75H38.75A15 15 0 0 1 23.75 68.75Z M47.75 23.75H66.5V83.75H47.75Z M71.75 23.75H91.25V68.75A15 15 0 0 1 76.25 83.75H71.75Z" /></clipPath>
+            </defs>
+            <path class="lg-cap" d="M0 19V13.75A13.75 13.75 0 0 1 13.75 0H77.5A13.75 13.75 0 0 1 91.25 13.75V19Z" />
+            <path class="lg-bar lg-j" style="--i:0" d="M0 23.75H18.75V65A18.75 18.75 0 0 1 0 83.75Z" />
+            <path class="lg-bar lg-m" style="--i:1" d="M23.75 23.75H42.5V83.75H38.75A15 15 0 0 1 23.75 68.75Z" />
+            <path class="lg-bar lg-m" style="--i:2" d="M47.75 23.75H66.5V83.75H47.75Z" />
+            <path class="lg-bar lg-m" style="--i:3" d="M71.75 23.75H91.25V68.75A15 15 0 0 1 76.25 83.75H71.75Z" />
+            <rect class="lg-shine" x="-40" y="-2" width="34" height="90" fill="url(#ld-shine)" clip-path="url(#ld-clip)" />
+          </svg><span>portfólio</span></div>
       <div class="ld-corner ld-br" aria-hidden="true">23°30′S · 47°27′O<br />sorocaba</div>
       <div class="ld-meta" aria-hidden="true">
         <span id="loader-label"></span>
@@ -41,8 +61,23 @@
     <div class="app">
       <header class="hud hud-top">
         <a class="brand" href="#/" aria-label="Início">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <span class="brand-text">JM</span>
+          <svg class="logo" viewBox="-2 -2 95.25 87.75" aria-hidden="true">
+            <defs>
+              <linearGradient id="lg-m" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f3dcc4" /><stop offset="0.55" stop-color="#e9c4a0" /><stop offset="1" stop-color="#b8835c" />
+              </linearGradient>
+              <linearGradient id="lg-shine" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff4e8" stop-opacity="0" /><stop offset="0.5" stop-color="#fff4e8" stop-opacity="0.85" /><stop offset="1" stop-color="#fff4e8" stop-opacity="0" />
+              </linearGradient>
+              <clipPath id="lg-clip"><path d="M0 19V13.75A13.75 13.75 0 0 1 13.75 0H77.5A13.75 13.75 0 0 1 91.25 13.75V19Z M0 23.75H18.75V65A18.75 18.75 0 0 1 0 83.75Z M23.75 23.75H42.5V83.75H38.75A15 15 0 0 1 23.75 68.75Z M47.75 23.75H66.5V83.75H47.75Z M71.75 23.75H91.25V68.75A15 15 0 0 1 76.25 83.75H71.75Z" /></clipPath>
+            </defs>
+            <path class="lg-cap" d="M0 19V13.75A13.75 13.75 0 0 1 13.75 0H77.5A13.75 13.75 0 0 1 91.25 13.75V19Z" />
+            <path class="lg-bar lg-j" style="--i:0" d="M0 23.75H18.75V65A18.75 18.75 0 0 1 0 83.75Z" />
+            <path class="lg-bar lg-m" style="--i:1" d="M23.75 23.75H42.5V83.75H38.75A15 15 0 0 1 23.75 68.75Z" />
+            <path class="lg-bar lg-m" style="--i:2" d="M47.75 23.75H66.5V83.75H47.75Z" />
+            <path class="lg-bar lg-m" style="--i:3" d="M71.75 23.75H91.25V68.75A15 15 0 0 1 76.25 83.75H71.75Z" />
+            <rect class="lg-shine" x="-40" y="-2" width="34" height="90" fill="url(#lg-shine)" clip-path="url(#lg-clip)" />
+          </svg>
         </a>
         <p class="hud-coords" aria-hidden="true">23°30′S · 47°27′O <span class="sep">/</span> Sorocaba</p>
       </header>
@@ -53,7 +88,7 @@
         <p id="hint" class="hint"></p>
         <button id="gyro" class="gyro" type="button" hidden>◎ ativar giroscópio</button>
         <button id="sound" class="sound" type="button" hidden aria-pressed="false">som desligado</button>
-        <p class="build" aria-hidden="true">protótipo v0.12</p>
+        <p class="build" aria-hidden="true">protótipo v0.13</p>
       </footer>
     </div>
 

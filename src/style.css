@@ -127,15 +127,23 @@ body.is-transitioning .app { pointer-events: none; }
   text-transform: uppercase;
   color: var(--ink-3);
 }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
-.brand-mark {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #000;
-  box-shadow: 0 0 0 1.5px var(--ink), 0 0 12px 2px rgba(255, 138, 61, 0.55);
-}
-.brand-text { font-weight: 600; letter-spacing: 0.3em; }
+.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
+/* v0.13: logo do João (arco + 4 barras = J e M). Paleta do site: o J (arco e 1ª barra)
+   em vazio com contorno creme, o M em cobre. Entra barra a barra, um brilho atravessa
+   de tempos em tempos e, ao passar o mouse, as barras acendem em sequência. */
+.logo { width: clamp(22px, calc(28 * var(--u)), 30px); height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgba(233, 196, 160, 0.25)); }
+.logo .lg-cap, .logo .lg-j { fill: var(--void); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.logo .lg-m { fill: url(#lg-m); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; transition: filter 0.4s; }
+.logo .lg-shine { animation: lg-shine 7s 2.5s ease-in-out infinite; }
+@keyframes lg-shine { 0%, 82% { transform: translateX(0); } 100% { transform: translateX(150px); } }
+body.is-ready .logo .lg-cap { animation: lg-cap 0.9s 0.2s var(--ease-out) both; }
+body.is-ready .logo .lg-bar { animation: lg-bar 0.7s calc(0.45s + var(--i) * 0.09s) var(--ease-out) both; }
+@keyframes lg-cap { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes lg-bar { from { opacity: 0; transform: translateY(14px) scaleY(0.6); } to { opacity: 1; transform: none; } }
+.brand:hover .logo .lg-m, .brand:focus-visible .logo .lg-m { animation: lg-glow 0.9s calc(var(--i) * 0.08s) ease-out; }
+@keyframes lg-glow { 40% { filter: brightness(1.45) drop-shadow(0 0 4px #e9c4a0); } }
+.logo .lg-bar { transform-box: fill-box; transform-origin: 50% 100%; }
+.logo .lg-cap { transform-box: fill-box; }
 .hud-coords .sep { opacity: 0.4; margin: 0 0.5em; }
 .hud-bottom { position: relative; }
 .hint::before { content: ''; display: inline-block; width: 18px; height: 1px; margin-right: 10px; vertical-align: middle; background: var(--ember); }

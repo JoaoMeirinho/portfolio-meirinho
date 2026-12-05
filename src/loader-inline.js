@@ -53,16 +53,29 @@
     return poly(pts, false);
   }
 
+  // logo do João (mesma geometria do SVG do index.html, viewBox 91,25 × 83,75):
+  // arco no topo + 4 barras; 1ª barra com o canto do J, 2ª e 4ª arredondadas
+  function arcPts(cx, cy, r, a0, a1) { var p = []; for (var i = 0; i <= 16; i++) { var a = a0 + (a1 - a0) * i / 16; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return p; }
+  function logoStrokes() {
+    var H = Math.PI / 2;
+    var raw = [
+      [[0, 19]].concat(arcPts(13.75, 13.75, 13.75, Math.PI, Math.PI + H), arcPts(77.5, 13.75, 13.75, -H, 0), [[91.25, 19]]),
+      [[0, 23.75], [18.75, 23.75]].concat(arcPts(0, 65, 18.75, 0, H)),
+      [[23.75, 23.75], [42.5, 23.75], [42.5, 83.75]].concat(arcPts(38.75, 68.75, 15, H, Math.PI)),
+      [[47.75, 23.75], [66.5, 23.75], [66.5, 83.75], [47.75, 83.75]],
+      [[71.75, 23.75], [91.25, 23.75]].concat(arcPts(76.25, 68.75, 15, 0, H), [[71.75, 83.75]]),
+    ];
+    var out = raw.map(function (pts) {
+      return poly(pts.map(function (q) { return [(q[0] - 45.6) / 52, (q[1] - 41.9) / 52]; }), true);
+    });
+    out.push(dot(-1.08, 0.86));
+    out.push(dot(1.08, 0.86));
+    return out;
+  }
+  var LOGO_FILL = [null, 'void', 'ember', 'ember', 'ember'];
+
   var shapes = [
-    { label: 'J · M', strokes: [
-      ellipse(0, 0, 0.92, 0.92),
-      poly([[-0.12, -0.5], [-0.12, 0.22], [-0.17, 0.4], [-0.32, 0.48], [-0.47, 0.42], [-0.52, 0.28]]),   // J
-      poly([[0.06, 0.48], [0.06, -0.5], [0.3, 0.06], [0.54, -0.5], [0.54, 0.48]]),                       // M
-      ellipse(0, 0, 0.78, 0.78, 0, -2.6, -0.55),
-      poly([[-0.9, 0.0], [-0.98, 0.0]]),
-      poly([[0.9, 0.0], [0.98, 0.0]]),
-      dot(0, -0.78),
-    ] },
+    { label: 'meirinho', logo: true, strokes: logoStrokes() },
     { label: 'singularidade', strokes: [
       ellipse(0, 0, 0.34, 0.34),                                  // sombra
       ellipse(0, 0, 0.42, 0.42, 0, 0, TAU),                       // anel de fótons
@@ -182,7 +195,17 @@
       var pts = [];
       for (var j = 0; j < P; j++) pts.push([A[j][0] + (B[j][0] - A[j][0]) * ms, A[j][1] + (B[j][1] - A[j][1]) * ms]);
       var len = strokeLen(pts);
-      var col = s === 0 ? INK : s === 1 || s === 2 ? EMBER : INK;
+      // na logo parada, o J ganha o fundo escuro e o M enche de cobre (some ao transformar)
+      var fillA = 0;
+      if (a.logo && s < 5) fillA = 1 - ms; else if (b.logo && s < 5) fillA = ms;
+      if (fillA > 0.01 && s >= 1) {
+        ctx.beginPath(); ctx.moveTo(pts[0][0] * scale, pts[0][1] * scale);
+        for (var q = 1; q < P; q++) ctx.lineTo(pts[q][0] * scale, pts[q][1] * scale);
+        ctx.closePath();
+        ctx.fillStyle = LOGO_FILL[s] === 'ember' ? 'rgba(' + EMBER + ',' + (0.85 * fillA * (1 - ex)) + ')' : 'rgba(8,7,10,' + fillA + ')';
+        ctx.fill();
+      }
+      var col = (a.logo || b.logo) && s < 5 ? INK : s === 0 ? INK : s === 1 || s === 2 ? EMBER : INK;
       var alpha = (len < 0.02 ? 0.9 : s < 3 ? 0.9 : 0.55) * (1 - ex);
       for (var pass = 0; pass < 2; pass++) {
         ctx.strokeStyle = 'rgba(' + col + ',' + (pass ? alpha : alpha * 0.18) + ')';
