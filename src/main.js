@@ -12,6 +12,7 @@ import { homeView, chapterView, dossierView } from './views.js';
 import { visit, toast } from './progress.js';
 import { attachMenu } from './menu.js';
 import { createAudio } from './audio.js';
+import { attachLogo } from './logo.js';
 
 const isTouch = matchMedia('(pointer: coarse)').matches;
 const root = document.documentElement;
@@ -25,6 +26,7 @@ loader?.progress(0.7);          // shaders compilados e céu/disco procedurais p
 if (!bh.ok) document.body.classList.add('no-webgl');
 const dust = new Dust(document.getElementById('dust'));
 const audio = createAudio(document.getElementById('sound'));
+const logo = attachLogo(document.querySelector('.brand'));
 
 // ---------- movimento (mouse / giroscópio) ----------
 const gyroBtn = document.getElementById('gyro');
@@ -288,4 +290,4 @@ requestAnimationFrame(loop);
 document.fonts.ready
   .then(() => { loader?.progress(0.92); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })
   .then(() => loader?.done())
-  .then(() => { document.body.classList.add('is-ready'); go(parseRoute(), { intro: true }); });
+  .then(() => { document.body.classList.add('is-ready'); logo.intro(); go(parseRoute(), { intro: true }); });

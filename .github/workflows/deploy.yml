@@ -1,13 +1,11 @@
 name: Deploy no GitHub Pages
 
-# Por enquanto só roda manualmente (Actions → "Deploy no GitHub Pages" → Run workflow).
-# Motivo: o repositório é privado e o GitHub Pages em repo privado exige plano pago
-# (GitHub Pro/Team). Quando o repo ficar público, ou com plano pago, ative
-# Settings → Pages → Source: "GitHub Actions" e descomente o gatilho de push.
+# v1 (05/12/2026): o repositório ficou público; publica a cada push na main
+# (e manualmente em Actions → "Deploy no GitHub Pages" → Run workflow).
 on:
   workflow_dispatch:
-  # push:
-  #   branches: [main]
+  push:
+    branches: [main]
 
 permissions:
   contents: read

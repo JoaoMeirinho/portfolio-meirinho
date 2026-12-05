@@ -32,7 +32,7 @@ Nova funcionalidade = nova pasta com os quatro arquivos.
 | [imersao](imersao/) | Som ambiente, poeira em profundidade, câmera viva, bloom | protótipo v0.8 |
 | [texturas-blender](texturas-blender/) | Céu 360° e gás do disco pré-renderizados no Blender (Cycles) | protótipo v0.8 |
 | [carregamento](carregamento/) | CSS crítico e tela de carregamento 2D em traços (JM, buraco negro, órbitas, galáxia) | protótipo v0.12 |
-| [deploy](deploy/) | GitHub Pages via Action + preview single-file | parcial (repo privado) |
+| [deploy](deploy/) | GitHub Pages via Action + preview single-file | publicado (v1) |
 
 ## Referência de estilo
 
