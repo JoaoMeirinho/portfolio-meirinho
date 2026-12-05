@@ -36,7 +36,7 @@ Confirmado pelo João: **Mike on Mars** é o único repo que entra por enquanto.
 ### Outros materiais confirmados
 - **Certificação AWS** (destacar; nível e data a confirmar).
 - **Minicurso de Docker** ministrado na Semana da Tecnologia 2026 da Fatec Sorocaba.
-- **TV TEM:** nenhum repo pode ser mostrado (todos internos). João tem métricas que pode passar.
+- **TV TEM:** nenhum repo pode ser mostrado (todos internos). Métricas recebidas; rascunho em `rascunhos/fase-tv-tem.md`.
 - **IC:** fase inicial, sem resultados. Proposta lida (05/12/2026): X/Twitter como fonte; políticas
   Pé-de-Meia, Novo Ensino Médio, ENEM, Sisu, ProUni e Fies; CRISP-DM; Playwright; rotulação com IA
   generativa; BERTimbau (João pode trocar o modelo); avaliação por acurácia e F1; entrega em gráficos
@@ -45,7 +45,9 @@ Confirmado pelo João: **Mike on Mars** é o único repo que entra por enquanto.
 ## Fontes de métricas (preencher)
 | Métrica | Valor | Fonte | Pode publicar? |
 |---|---|---|---|
-| | | | |
+| Relatórios do sistema orçamentário legado (ASP.NET, 20+ anos) | ~15 min → 5–7 s | Relato do João, 05/12/2026 | a confirmar |
+| Portal de faturas e cobranças (Laravel) | ≥60% menos tempo que o processo manual | Relato do João, 05/12/2026 | a confirmar |
+| Mike on Mars | 5º de 25 no Space Apps Sorocaba 2026 | README do repo + notícia da Prefeitura | sim (público) |
 
 ## Suposições
 - Projetos da TV TEM: confidenciais. Só métricas que o João liberar, sem nomes de sistemas internos até ele confirmar.
