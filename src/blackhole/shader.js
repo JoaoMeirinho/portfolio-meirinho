@@ -31,6 +31,8 @@ uniform float uTitleAspect;
 uniform float uTitleY;
 uniform float uTitleW;
 uniform samplerCube uSky;  // céu pré-renderizado (codificado: sqrt(cor/4))
+uniform samplerCube uSky2; // céu do Blender durante a troca (uSkyMix 0..1)
+uniform float uSkyMix;
 uniform sampler2D uDisk;
 uniform vec2 uDiskSize;   // tamanho da textura do disco (para escolher o mipmap)
 vec3 gCam;               // posição da câmera (global para o cálculo do mipmap)
@@ -220,6 +222,7 @@ void main() {
   if (!captured && alpha < 0.985) {
     vec3 d = normalize(vel);
     vec3 sk = texture(uSky, d).rgb;
+    if (uSkyMix > 0.0) sk = mix(sk, texture(uSky2, d).rgb, uSkyMix);
     vec3 bg = sk * sk * 4.0;
     if (uTitleAlpha > 0.001 && d.z > 0.0) {
       float t = (16.0 - pos.z) / d.z;

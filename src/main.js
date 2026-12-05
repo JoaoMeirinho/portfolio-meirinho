@@ -182,7 +182,7 @@ function loop(now) {
   if (debug) {
     fpsAcc += raw; fpsN++;
     if (now - fpsT > 500) {
-      debug.textContent = `${Math.round(1000 / (fpsAcc / fpsN))} fps · cena ${bh.rtScene?.w}×${bh.rtScene?.h} (${bh.scale?.toFixed(2)}) · tela ${bh.canvas.width}×${bh.canvas.height}${bh.halfRate ? ' · 30fps' : ''}\nbake ${bh.bakeMs}ms · ${isTouch ? 'mobile' : 'desktop'} · passos ${bh.q?.steps}`;
+      debug.textContent = `${Math.round(1000 / (fpsAcc / fpsN))} fps · cena ${bh.rtScene?.w}×${bh.rtScene?.h} (${bh.scale?.toFixed(2)}) · tela ${bh.canvas.width}×${bh.canvas.height}${bh.halfRate ? ' · 30fps' : ''}\nbake ${bh.bakeMs}ms · texturas ${bh.baked} · ${isTouch ? 'mobile' : 'desktop'} · passos ${bh.q?.steps}`;
       fpsAcc = 0; fpsN = 0; fpsT = now;
     }
   }
