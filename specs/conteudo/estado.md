@@ -17,14 +17,16 @@ Confirmado pelo João: **Mike on Mars** é o único repo que entra por enquanto.
   tempestades solares vindas da API DONKI da NASA.
 - Papel do João (segundo os slides do repo): dupla de Dev com Filipe: build web no Godot, persistência
   de estado, integração com a API DONKI e deploy. Nos commits dele aparecem os efeitos sonoros e a música.
-  **A confirmar:** quais partes do código foram dele.
+  Segundo o João (05/12): implementou principalmente novas funcionalidades (código), fez algumas artes
+  e sugeriu mecânicas de gamificação. **A confirmar:** quais funcionalidades. Rascunho em
+  `rascunhos/fase-mike-on-mars.md`.
 - Encaixe narrativo perfeito com o tema espacial do site.
 
 ### Candidatos encontrados na varredura dos repos públicos (João decide)
 | Repo | O que é | Potencial |
 |---|---|---|
-| BookApi | API REST Laravel 11: Sanctum, OAuth Google via Socialite, Google Books, rede social de leitura (posts com spoiler, comentários encadeados, seguidores), testes de feature, gamificação em andamento | **Alto.** Melhor vitrine de backend público. Candidato a 2º dossiê |
-| TemporAll / Temporall_Hackathon | App de previsão climática de longo prazo: React + TS, FastAPI, API NASA POWER, Gemini. Hackathon de 04–05/10/2025 | **Médio-alto.** Se foi o Space Apps 2025, forma o arco "dois anos de NASA Space Apps" |
+| BookApi | API REST Laravel 11: Sanctum, OAuth Google via Socialite, Google Books, rede social de leitura (posts com spoiler, comentários encadeados, seguidores), testes de feature, gamificação em andamento | Alto, mas **fica para depois** (decisão do João, 05/12) |
+| TemporAll / Temporall_Hackathon | App de previsão climática de longo prazo: React + TS, FastAPI, API NASA POWER, Gemini. Hackathon de 04–05/10/2025 | **Fica para depois** (decisão do João, 05/12) |
 | api-curso-docker | API Express + MySQL usada no minicurso de Docker | **Médio.** Artefato da fase Semana da Tecnologia |
 | ScrapperDeputados | Raspagem de dados em C# com EF Core (nov/2024) | Missão secundária: precursor da coleta da IC |
 | ReflexoterapiasBackEnd | .NET em camadas (Domain, Application, Infra), só cadastro de usuário | Baixo hoje. Ligaria ao TCC da clínica se for retomado |
@@ -46,7 +48,7 @@ Confirmado pelo João: **Mike on Mars** é o único repo que entra por enquanto.
 | Métrica | Valor | Fonte | Pode publicar? |
 |---|---|---|---|
 | Relatórios do sistema orçamentário legado (ASP.NET, 20+ anos) | ~15 min → 5–7 s | Relato do João, 05/12/2026 | sim, com o nome TV TEM |
-| Portal de faturas e cobranças (Laravel) | ≥60% menos tempo que o processo manual | Relato do João, 05/12/2026 | sim, com o nome TV TEM |
+| Portal de faturas e cobranças (Laravel) | ≥60% menos tempo que o processo manual (volume mensal: João consegue depois) | Relato do João, 05/12/2026 | sim, com o nome TV TEM |
 | Mike on Mars | 5º de 25 no Space Apps Sorocaba 2026 | README do repo + notícia da Prefeitura | sim (público) |
 
 ## Suposições

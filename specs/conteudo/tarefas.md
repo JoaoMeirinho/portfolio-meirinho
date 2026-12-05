@@ -5,15 +5,17 @@
 - [x] Levantar repositórios públicos do GitHub como candidatos
 - [x] João marca quais projetos importam (Mike on Mars confirmado; TV TEM sem repo; IC sem dados)
 - [x] Varredura dos repos públicos com recomendações (ver `estado.md`)
-- [ ] João decide sobre BookApi, TemporAll e api-curso-docker
+- [x] BookApi e TemporAll ficam para depois (João, 05/12)
+- [ ] api-curso-docker como artefato do minicurso?
 - [ ] Receber export do LinkedIn em PDF (leitura automática é bloqueada)
 
 ## Etapa 2: entrevistas STAR
-- [ ] Mike on Mars (primeira entrevista)
+- [x] Mike on Mars: rascunho v1 (`rascunhos/fase-mike-on-mars.md`)
+- [ ] Mike on Mars: confirmar funcionalidades que foram do João
 - [x] TV TEM: métricas recebidas e rascunho v1 (`rascunhos/fase-tv-tem.md`)
 - [x] TV TEM: publicação aprovada e detalhes técnicos (rascunho v2)
 - [ ] TV TEM: revisão do texto pelo João
-- [ ] Segundo dossiê (BookApi, se aprovado)
+- [ ] Segundo dossiê: TV TEM (sem código, com diagrama) no lugar do BookApi
 - [ ] IC (método e pergunta de pesquisa; sem resultados)
 - [ ] Minicurso de Docker e certificação AWS
 - [ ] Demais fases (Origem, Órbita dupla, Semana da Tecnologia)

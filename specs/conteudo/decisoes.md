@@ -22,6 +22,8 @@
   BERTimbau"), porque o João pode mudar o modelo.
 - **TV TEM** entra sem código: cartão STAR com métricas liberadas e diagrama genérico da arquitetura.
 - **Semana da Tecnologia** passa de "comissão organizadora" para também "instrutor do minicurso de Docker".
+- BookApi e TemporAll ficam fora por enquanto (decisão do João). O 2º dossiê passa a ser a TV TEM,
+  sem código, com diagrama antes/depois.
 - **Certificação AWS** ganha destaque visual (selo/conquista desbloqueada).
 
 ## Guia de voz (provisório, validar com o João)
