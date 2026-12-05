@@ -155,6 +155,7 @@ function attachDisk(el) {
 async function go(route, { intro = false } = {}) {
   if (busy) { queued = route; return; }
   busy = true;
+  bh.holdQuality(true);          // não reage aos picos da troca baixando a resolução
   document.body.classList.add('is-transitioning');
   bh.target.hover = 0;
 
@@ -175,6 +176,7 @@ async function go(route, { intro = false } = {}) {
   await rebuild(el, bh.center(lay), dust);
 
   document.body.classList.remove('is-transitioning');
+  bh.holdQuality(false);
   el.querySelector('[tabindex="-1"]')?.focus({ preventScroll: true });
   busy = false;
   if (queued) { const q = queued; queued = null; if (q.name !== current.name || q.index !== current.index) go(q); }
@@ -263,9 +265,12 @@ function loop(now) {
   bh.target.tiltY = tilt.y + Math.sin(t * 0.07 + 1.3) * 0.05;
   bh.frame(now, dt);
   dust.frame(dt, { x: bh.state.tiltX, y: bh.state.tiltY }, now);
-  // parallax do DOM
-  root.style.setProperty('--px', bh.state.tiltX.toFixed(4));
-  root.style.setProperty('--py', bh.state.tiltY.toFixed(4));
+  // parallax do DOM (congelado durante a troca: mudar a variável no :root recalcula o
+  // estilo da página inteira, inclusive de cada letra que está animando)
+  if (!busy) {
+    root.style.setProperty('--px', bh.state.tiltX.toFixed(3));
+    root.style.setProperty('--py', bh.state.tiltY.toFixed(3));
+  }
   requestAnimationFrame(loop);
 }
 

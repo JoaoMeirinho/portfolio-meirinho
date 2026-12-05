@@ -11,3 +11,10 @@
   o bloco, deslizando a partir do lado do buraco) em vez de dividir o texto em milhares de spans.
 - Ordem: `distância ao buraco + ruído de valor 2D` (escalas de 160 e 55 px) → grupos vizinhos se
   soltam juntos. Desfoque por letra só no desktop com < 900 peças (custo de `filter`).
+- **v0.10.1, desempenho.** `filter: blur` por letra repintava cada letra a cada frame; saiu
+  (a sensação de "desfazer" vem do movimento, da escala e da opacidade, todos no compositor).
+  `will-change` em todas as letras criava centenas de camadas de uma vez no início da troca.
+  Atualizar `--px/--py` no `:root` a cada frame recalculava o estilo de todas as letras animando:
+  fica congelado durante a troca. A adaptação de qualidade ignorava picos passageiros mal e baixava
+  a resolução no meio da troca: `holdQuality()` pausa e reaquece depois. No celular, blocos usam
+  opacidade+deslocamento em vez de máscara animada (que repinta).

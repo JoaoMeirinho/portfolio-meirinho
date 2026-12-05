@@ -11,3 +11,7 @@
   centro, rastro) e `dust.gather()` (converge até a letra) em `src/transition/dust.js`; `emit()` ficou
   só por compatibilidade.
 - A troca de ângulo da câmera por fase acontece durante a reconstrução (ver black-hole-hero).
+- v0.10.1: `decorations()`/`animateDecor()` em `cosmic.js` acham elementos com borda, fundo, sombra
+  ou pseudo-elemento visível que não são peças e animam essas propriedades (pseudo só se o
+  navegador suportar `pseudoElement` no WAAPI). `pieces()` em `split.js` inclui `[data-nosplit]`
+  soltos. `bh.holdQuality(on)` em `renderer.js`, chamado por `go()`.

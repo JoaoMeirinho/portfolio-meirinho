@@ -260,7 +260,15 @@ export class BlackHole {
   // 1) se passar de ~21 ms, baixa a escala da cena em passos de 0.08 até o piso;
   // 2) no piso, passa a desenhar a 30fps;
   // 3) se ficar 4 janelas seguidas folgado (< 17.5 ms), sobe um pouco (até o orçamento).
+  /** Durante a troca de fases a adaptação fica parada (o pico é passageiro e a
+   *  resolução não deve cair no meio da transição); ao soltar, reaquece. */
+  holdQuality(on) {
+    this.hold = on;
+    if (!on) { this.warmup = Math.max(this.warmup, 20); this.frameTimes.length = 0; }
+  }
+
   #adapt(dt) {
+    if (this.hold) return;
     if (this.warmup > 0) { this.warmup--; return; }
     this.frameTimes.push(dt);
     if (this.frameTimes.length < 30) return;

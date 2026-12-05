@@ -17,3 +17,8 @@
       letras se desfazem no lugar, ordem por campo de ruído + distância, fluxo num só sentido,
       blocos (`[data-piece]` grandes) corroídos por máscara, poeira em rastros finos que somem antes
       do centro; na volta as letras se condensam no lugar e a poeira converge de perto
+- [x] v0.10.1: bordas, fundos e traços (::before/::after) de elementos que não são peças somem e
+      aparecem junto com o texto (a linha laranja da métrica ficava parada à esquerda); ícones
+      `[data-nosplit]` soltos (◎, ↓, ◂) viraram peças
+- [x] v0.10.1: desempenho na troca: sem desfoque por letra, sem `will-change` em massa, máscara
+      só no desktop, parallax do DOM congelado e qualidade adaptativa pausada durante a troca

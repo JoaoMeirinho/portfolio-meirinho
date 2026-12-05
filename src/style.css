@@ -108,8 +108,8 @@ body[data-view='chapter'] .shade {
 /* letras quebradas pela transição */
 .w { display: inline-block; white-space: nowrap; }
 .ch { display: inline-block; }
-body.is-transitioning .ch,
-body.is-transitioning [data-piece] { will-change: transform, opacity; }
+/* v0.10.1: sem will-change em massa (criava uma camada por letra de uma vez); o WAAPI
+   promove só o que está animando */
 body.is-transitioning .app { pointer-events: none; }
 
 /* ==========================================================================

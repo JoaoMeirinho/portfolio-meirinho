@@ -67,9 +67,8 @@ export function crumble(root, center, dust) {
   }
   const maxD = Math.hypot(innerWidth, innerHeight);
   const seed = Math.random() * 100;
-  const blur = !touch && els.length < 900;
-  const dustEvery = Math.max(1, Math.round(els.length / 260));
-  const anims = [];
+  const dustEvery = Math.max(1, Math.round(els.length / (touch ? 140 : 240)));
+  const anims = animateDecor(decorations(root), center, seed, maxD, false);
   els.forEach((el, i) => {
     const r = rectOf(el);
     if (r.w === 0 && r.h === 0) return;
@@ -92,10 +91,10 @@ export function crumble(root, center, dust) {
     const rot = SPIN * (8 + 30 * n) * (i % 3 ? 1 : -0.6);
     const dur = 760 + n * 380;
     const kf = [
-      { transform: 'translate(0,0) rotate(0) scale(1)', opacity: 1, filter: blur ? 'blur(0px)' : 'none' },
-      { transform: `translate(${tx * 0.18}px, ${ty * 0.18 + lift}px) rotate(${rot * 0.2}deg) scale(1.02)`, opacity: 0.95, filter: blur ? 'blur(0.4px)' : 'none', offset: 0.22 },
-      { transform: `translate(${tx * 0.7}px, ${ty * 0.7 + lift}px) rotate(${rot * 0.7}deg) scale(0.78)`, opacity: 0.35, filter: blur ? 'blur(2.5px)' : 'none', offset: 0.68 },
-      { transform: `translate(${tx}px, ${ty + lift}px) rotate(${rot}deg) scale(0.6)`, opacity: 0, filter: blur ? 'blur(4px)' : 'none' },
+      { transform: 'translate(0,0) rotate(0) scale(1)', opacity: 1 },
+      { transform: `translate(${tx * 0.18}px, ${ty * 0.18 + lift}px) rotate(${rot * 0.2}deg) scale(1.02)`, opacity: 0.95, offset: 0.22 },
+      { transform: `translate(${tx * 0.7}px, ${ty * 0.7 + lift}px) rotate(${rot * 0.7}deg) scale(0.78)`, opacity: 0.35, offset: 0.68 },
+      { transform: `translate(${tx}px, ${ty + lift}px) rotate(${rot}deg) scale(0.6)`, opacity: 0 },
     ];
     anims.push(el.animate(kf, { duration: dur, delay, easing: 'cubic-bezier(.45,.05,.8,.5)', fill: 'forwards' }));
     if (dust && i % dustEvery === 0) {
@@ -110,16 +109,17 @@ export function crumble(root, center, dust) {
 function erodeBlock(el, r, ux, uy, delay, dust, center, reverse) {
   const dur = 950 + Math.min(550, (r.w * r.h) / 400);
   const gx = -ux, gy = -uy;                        // para longe do buraco
+  if (touch) return fadeBlock(el, ux, uy, delay, dur, reverse);
   setMask(el, gx, gy, reverse);
   const far = pos(50 + 50 * gx, 50 + 50 * gy), near = pos(50 - 50 * gx, 50 - 50 * gy);
   const drift = 16;
   const k0 = { maskPosition: far, webkitMaskPosition: far };
   const k1 = { maskPosition: near, webkitMaskPosition: near };
   const kf = reverse
-    ? [{ ...k0, transform: `translate(${ux * drift}px, ${uy * drift}px)`, filter: 'blur(3px)' },
-      { ...k1, transform: 'translate(0,0)', filter: 'blur(0px)' }]
-    : [{ ...k0, transform: 'translate(0,0)', filter: 'blur(0px)' },
-      { ...k1, transform: `translate(${ux * drift}px, ${uy * drift}px)`, filter: 'blur(3px)' }];
+    ? [{ ...k0, transform: `translate(${ux * drift}px, ${uy * drift}px)` },
+      { ...k1, transform: 'translate(0,0)' }]
+    : [{ ...k0, transform: 'translate(0,0)' },
+      { ...k1, transform: `translate(${ux * drift}px, ${uy * drift}px)` }];
   const a = el.animate(kf, {
     duration: dur, delay,
     easing: reverse ? 'cubic-bezier(.25,.6,.35,1)' : 'cubic-bezier(.5,0,.75,.7)',
@@ -141,6 +141,73 @@ function erodeBlock(el, r, ux, uy, delay, dust, center, reverse) {
   return a;
 }
 
+// celular: máscara animada repinta o bloco a cada frame; aqui só opacidade e posição
+function fadeBlock(el, ux, uy, delay, dur, reverse) {
+  const off = `translate(${ux * 14}px, ${uy * 14}px)`;
+  const kf = [{ opacity: 1, transform: 'translate(0,0)' }, { opacity: 0, transform: off }];
+  return el.animate(reverse ? kf.reverse() : kf, {
+    duration: dur * 0.8, delay, easing: reverse ? 'cubic-bezier(.25,.6,.35,1)' : 'cubic-bezier(.5,0,.75,.7)',
+    fill: reverse ? 'backwards' : 'forwards',
+  });
+}
+
+// Bordas, fundos e traços (::before/::after) de elementos que não são peças: sem isto
+// a linha laranja da métrica, as linhas do botão do disco etc. ficavam paradas na tela
+// enquanto o texto se desfazia. Eles somem (ou aparecem) no mesmo ritmo das peças vizinhas.
+const PIECE = '.ch, [data-piece], [data-nosplit]';
+function decorations(root) {
+  const out = [];
+  for (const el of root.querySelectorAll('*')) {
+    if (el.matches(PIECE) || el.closest('[data-piece], [data-nosplit]')) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width && !r.height) continue;
+    const cs = getComputedStyle(el);
+    const box = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderRightWidth) + parseFloat(cs.borderBottomWidth) + parseFloat(cs.borderLeftWidth) > 0
+      || (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none';
+    const pseudo = ['::before', '::after'].filter((pe) => {
+      const ps = getComputedStyle(el, pe);
+      return ps.content !== 'none' && ps.content !== 'normal' && ps.display !== 'none';
+    });
+    if (box || pseudo.length) out.push({ el, r, box, pseudo });
+  }
+  return out;
+}
+const CLEAR = { borderColor: 'transparent', backgroundColor: 'transparent', boxShadow: 'none' };
+// navegador antigo que ignora pseudoElement animaria o elemento inteiro: testa antes
+const pseudoOK = (() => {
+  try {
+    const a = document.documentElement.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1, pseudoElement: '::before' });
+    const ok = a.effect?.pseudoElement === '::before';
+    a.cancel();
+    return ok;
+  } catch { return false; }
+})();
+function animateDecor(list, center, seed, maxD, reverse) {
+  return list.flatMap(({ el, r, box, pseudo }) => {
+    // começa pelo ponto do elemento mais perto do buraco (uma borda à esquerda some junto do texto dela)
+    const px = Math.min(Math.max(center.x, r.left), r.right), py = Math.min(Math.max(center.y, r.top), r.bottom);
+    const d = Math.hypot(center.x - px, center.y - py);
+    const n = field(px, py, seed);
+    const delay = (reverse ? 120 : 0) + (d / maxD) * (reverse ? 560 : 520) + n * 420 + (reverse ? 250 : 120);
+    const opt = { duration: reverse ? 700 : 520, delay, easing: 'ease-in-out', fill: reverse ? 'backwards' : 'forwards' };
+    const anims = [];
+    if (box) {
+      const cs = getComputedStyle(el);
+      const now = { borderColor: cs.borderTopColor, backgroundColor: cs.backgroundColor, boxShadow: cs.boxShadow };
+      const clear = { ...CLEAR };
+      // gradiente de fundo não interpola: troca no meio da animação
+      if (cs.backgroundImage !== 'none') { now.backgroundImage = cs.backgroundImage; clear.backgroundImage = 'none'; }
+      const kf = [now, clear];
+      anims.push(el.animate(reverse ? kf.reverse() : kf, opt));
+    }
+    for (const pe of pseudoOK ? pseudo : []) {
+      const kf = [{ opacity: 1 }, { opacity: 0 }];
+      anims.push(el.animate(reverse ? kf.reverse() : kf, { ...opt, pseudoElement: pe }));
+    }
+    return anims;
+  });
+}
+
 /** Reconstrói as peças de `root`: elas se condensam no lugar, a partir do lado do buraco. */
 export function rebuild(root, center, dust) {
   const els = pieces(root);
@@ -149,9 +216,8 @@ export function rebuild(root, center, dust) {
   }
   const maxD = Math.hypot(innerWidth, innerHeight);
   const seed = Math.random() * 100;
-  const blur = !touch && els.length < 900;
-  const dustEvery = Math.max(1, Math.round(els.length / 200));
-  const anims = [];
+  const dustEvery = Math.max(1, Math.round(els.length / (touch ? 120 : 200)));
+  const anims = animateDecor(decorations(root), center, seed, maxD, true);
   els.forEach((el, i) => {
     const r = rectOf(el);
     if (r.w === 0 && r.h === 0) return;
@@ -171,9 +237,9 @@ export function rebuild(root, center, dust) {
     const rot = -SPIN * (6 + 22 * n);
     const dur = 900 + n * 420;
     const kf = [
-      { transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(1.25)`, opacity: 0, filter: blur ? 'blur(6px)' : 'none' },
-      { transform: `translate(${tx * 0.35}px, ${ty * 0.35}px) rotate(${rot * 0.3}deg) scale(1.06)`, opacity: 0.7, filter: blur ? 'blur(1.6px)' : 'none', offset: 0.5 },
-      { transform: 'translate(0,0) rotate(0) scale(1)', opacity: 1, filter: blur ? 'blur(0px)' : 'none' },
+      { transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(1.25)`, opacity: 0 },
+      { transform: `translate(${tx * 0.35}px, ${ty * 0.35}px) rotate(${rot * 0.3}deg) scale(1.06)`, opacity: 0.7, offset: 0.5 },
+      { transform: 'translate(0,0) rotate(0) scale(1)', opacity: 1 },
     ];
     anims.push(el.animate(kf, { duration: dur, delay, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
     if (dust && i % dustEvery === 0) dust.gather(r.x, r.y, center, dur * 0.6, delay - 120);
