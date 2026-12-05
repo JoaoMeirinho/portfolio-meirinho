@@ -27,3 +27,5 @@ escala, resolução interna e se entrou no modo 30fps.
 - Screenshots foram feitas em Chromium headless com renderização por software: lá a resolução
   adaptativa cai bastante. Em GPU real a imagem é mais nítida.
 - v0.8: céu e textura do disco podem vir do Blender; ver [texturas-blender](../texturas-blender/).
+- v0.10: ângulo da câmera vem de `uView` (pitch, yaw, roll). Início em 0.115/0/0.24; cada fase tem o
+  seu em `VIEWS` (`src/main.js`). O lerp desses três usa 40% da velocidade dos outros parâmetros.

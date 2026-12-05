@@ -16,3 +16,7 @@ specs/                  esta documentação
 Comandos: `npm run dev`, `npm run build` (→ `dist/`), `npm run build:single` (→ `dist-single/index.html`).
 
 Suposições: Node 22; navegadores modernos (WebGL2, Web Animations API).
+- v0.13: marca no HUD = SVG inline da logo em `index.html` (`.brand .logo`), estilos e animações
+  (entrada barra a barra, brilho periódico, acender no hover) em `style.css`.
+- v1: entrada e hover da logo em `src/logo.js` (WAAPI): no hover cada barra do M desce, some, volta
+  de cima e acende, uma por vez, com o reflexo atravessando; a animação sempre termina.

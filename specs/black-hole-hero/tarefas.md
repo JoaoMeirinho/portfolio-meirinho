@@ -36,3 +36,4 @@
 - [ ] Testar desempenho em celulares reais (iPhone, Android médio) com `?debug`
 - [x] Pausar quando a aba está oculta (o requestAnimationFrame já pausa sozinho)
 - [ ] Reduzir animação em `prefers-reduced-motion`
+- [x] v0.10: um ângulo de câmera por fase (`VIEWS` em `src/main.js` → uniform `uView` = inclinação, giro, rolagem); a câmera viaja até ele mais devagar que o resto do layout

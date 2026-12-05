@@ -1,6 +1,14 @@
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import basicSsl from '@vitejs/plugin-basic-ssl';
+import { readFileSync } from 'node:fs';
+
+// v0.12: a tela de carregamento roda inline no HTML, antes de qualquer módulo
+const inlineLoader = () => ({
+  name: 'inline-loader',
+  transformIndexHtml: (html) => html.replace('<!--loader-inline-->',
+    `<script>${readFileSync(new URL('./src/loader-inline.js', import.meta.url), 'utf8')}</script>`),
+});
 
 // base './' + roteamento por hash => funciona no GitHub Pages em qualquer subcaminho
 // `npm run build:single` gera um único index.html (usado para a preview publicada)
@@ -12,6 +20,7 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 export default defineConfig(({ command, mode }) => ({
   base: './',
   plugins: [
+    inlineLoader(),
     ...(command === 'serve' && mode !== 'http' ? [basicSsl({ name: 'portfolio-meirinho' })] : []),
     ...(mode === 'single' ? [viteSingleFile()] : []),
   ],
