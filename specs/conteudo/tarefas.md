@@ -3,13 +3,17 @@
 ## Etapa 1: inventário
 - [x] Mapear currículo em fases
 - [x] Levantar repositórios públicos do GitHub como candidatos
-- [ ] João marca quais projetos importam e quais podem ser mostrados
+- [x] João marca quais projetos importam (Mike on Mars confirmado; TV TEM sem repo; IC sem dados)
+- [x] Varredura dos repos públicos com recomendações (ver `estado.md`)
+- [ ] João decide sobre BookApi, TemporAll e api-curso-docker
 - [ ] Receber export do LinkedIn em PDF (leitura automática é bloqueada)
 
 ## Etapa 2: entrevistas STAR
-- [ ] Projeto/fase 1 (prioridade: IC com BERTimbau)
-- [ ] Projeto/fase 2 (prioridade: TV TEM, com limites de confidencialidade)
-- [ ] Projeto/fase 3 (prioridade: a definir no inventário)
+- [ ] Mike on Mars (primeira entrevista)
+- [ ] TV TEM (métricas liberadas pelo João)
+- [ ] Segundo dossiê (BookApi, se aprovado)
+- [ ] IC (método e pergunta de pesquisa; sem resultados)
+- [ ] Minicurso de Docker e certificação AWS
 - [ ] Demais fases (Origem, Órbita dupla, Semana da Tecnologia)
 
 ## Etapa 3: escrita

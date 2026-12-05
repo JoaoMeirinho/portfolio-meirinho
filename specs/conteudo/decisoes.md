@@ -14,6 +14,16 @@
 - Coleta por entrevista assíncrona (`entrevista-star.md`), um projeto por vez, começando pelos
   que viram dossiê.
 
+## Conteúdo (05/12/2026)
+- **Mike on Mars** é o dossiê principal. Motivo: único repo liberado, resultado público (5º de 25),
+  e o tema espacial conversa com o buraco negro.
+- **IC** entra como pesquisa em andamento: mostrar pergunta, pipeline e método, sem números.
+  Escrever o modelo de forma que aguente a troca ("modelo de linguagem para português, hoje o
+  BERTimbau"), porque o João pode mudar o modelo.
+- **TV TEM** entra sem código: cartão STAR com métricas liberadas e diagrama genérico da arquitetura.
+- **Semana da Tecnologia** passa de "comissão organizadora" para também "instrutor do minicurso de Docker".
+- **Certificação AWS** ganha destaque visual (selo/conquista desbloqueada).
+
 ## Guia de voz (provisório, validar com o João)
 - 1ª pessoa, frases curtas, verbos concretos ("modelei", "automatizei", "reduzi").
 - Técnico sem jargão vazio: nomear a tecnologia e a decisão, não adjetivos ("robusto",
