@@ -26,3 +26,4 @@ escala, resolução interna e se entrou no modo 30fps.
   ou posicionar acima do buraco.
 - Screenshots foram feitas em Chromium headless com renderização por software: lá a resolução
   adaptativa cai bastante. Em GPU real a imagem é mais nítida.
+- v0.8: céu e textura do disco podem vir do Blender; ver [texturas-blender](../texturas-blender/).

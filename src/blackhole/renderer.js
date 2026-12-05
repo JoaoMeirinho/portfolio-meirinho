@@ -1,5 +1,6 @@
 import { vertexShader, fragmentShader, skyBakeShader, diskBakeShader, brightShader, blurShader, compositeShader } from './shader.js';
 import { createTitleCanvas } from './titleTexture.js';
+import { loadSky, loadDisk } from './baked.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -16,8 +17,8 @@ export class BlackHole {
     // Qualidade por perfil. No celular: menos passos, passo maior, DPR limitado
     // e piso de resolução (abaixo disso fica pixelado; preferimos cair para 30fps).
     this.q = mobile
-      ? { steps: 96, dtK: 0.1, dprMax: 2, budget: 1.1e6, min: 0.55, sky: 1024, disk: [2048, 512], diskSamples: 2, bloom: 0.45 }
-      : { steps: 200, dtK: 0.075, dprMax: 2, budget: 2.2e6, min: 0.5, sky: 1024, disk: [4096, 1024], diskSamples: 5, bloom: 0.55 };
+      ? { steps: 96, dtK: 0.1, dprMax: 2, budget: 1.1e6, min: 0.55, sky: 1024, skyBaked: 1024, disk: [2048, 512], diskSamples: 2, bloom: 0.45 }
+      : { steps: 200, dtK: 0.075, dprMax: 2, budget: 2.2e6, min: 0.5, sky: 1024, skyBaked: 2048, disk: [4096, 1024], diskSamples: 5, bloom: 0.55 };
     // v0.5: o canvas fica na resolução real da tela (até dprMax). Só a cena 3D é
     // calculada em escala interna, definida por um orçamento de pixels, e depois
     // ampliada com filtro bicúbico (sem blocos). Grão e composição saem em resolução cheia.
@@ -72,7 +73,7 @@ export class BlackHole {
     this.prog = prog;
 
     this.u = {};
-    for (const n of ['uRes', 'uTime', 'uTilt', 'uOffset', 'uZoom', 'uWarp', 'uHover', 'uTitle', 'uTitleAlpha', 'uTitleAspect', 'uTitleW', 'uTitleY', 'uSky', 'uDisk', 'uDiskSize']) {
+    for (const n of ['uRes', 'uTime', 'uTilt', 'uOffset', 'uZoom', 'uWarp', 'uHover', 'uTitle', 'uTitleAlpha', 'uTitleAspect', 'uTitleW', 'uTitleY', 'uSky', 'uSky2', 'uSkyMix', 'uDisk', 'uDiskSize']) {
       this.u[n] = gl.getUniformLocation(prog, n);
     }
 
@@ -93,8 +94,53 @@ export class BlackHole {
     gl.bindTexture(gl.TEXTURE_2D, this.diskTex);
     gl.activeTexture(gl.TEXTURE0);
 
+    this.skyMix = -1;          // >= 0 enquanto o céu do Blender aparece por cima do procedural
+    gl.uniform1i(this.u.uSky2, 5);
+    gl.uniform1f(this.u.uSkyMix, 0);
+
     this.resize();
     addEventListener('resize', () => this.resize());
+    // v0.8: troca céu e disco pelas versões renderizadas no Blender (?proc mantém o procedural)
+    this.baked = 'procedural';
+    if (!new URLSearchParams(location.search).has('proc')) this.#loadBaked();
+  }
+
+  async #loadBaked() {
+    const gl = this.gl;
+    const t0 = performance.now();
+    try {
+      gl.activeTexture(gl.TEXTURE6);                 // unidade livre: não mexe nas do frame
+      const [disk, sky] = await Promise.all([loadDisk(gl, ...this.q.disk), loadSky(gl, this.q.skyBaked)]);
+      if (gl.isContextLost()) return;
+      // disco: mesmo histograma do procedural, troca direta
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, disk);
+      gl.deleteTexture(this.diskTex);
+      this.diskTex = disk;
+      // céu: aparece por cima do procedural em ~2,5 s (ver frame())
+      gl.activeTexture(gl.TEXTURE5);
+      gl.bindTexture(gl.TEXTURE_CUBE_MAP, sky);
+      this.skyNew = sky;
+      this.skyMix = 0;
+      this.baked = `blender (${Math.round(performance.now() - t0)} ms)`;
+    } catch (e) {
+      console.warn('texturas do Blender indisponíveis, mantendo as procedurais', e);
+      this.baked = 'procedural (falha ao carregar)';
+    } finally {
+      gl.activeTexture(gl.TEXTURE0);
+    }
+  }
+
+  // fim do fade: o céu novo vai para a unidade 1 e o shader volta a ler um cubemap só
+  #finishSky() {
+    const gl = this.gl;
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_CUBE_MAP, this.skyNew);
+    gl.deleteTexture(this.skyTex);
+    this.skyTex = this.skyNew;
+    this.skyNew = null;
+    this.skyMix = -1;
+    gl.activeTexture(gl.TEXTURE0);
   }
 
   #bakeSky(prog, size) {
@@ -257,6 +303,11 @@ export class BlackHole {
     gl.uniform1f(u.uTitleAspect, this.titleAspect || 4);
     gl.uniform1f(u.uTitleW, s.titleW);
     gl.uniform1f(u.uTitleY, s.titleY);
+    if (this.skyMix >= 0) {
+      this.skyMix = Math.min(1, this.skyMix + dt / 2500);
+      if (this.skyMix >= 1) this.#finishSky();
+      gl.uniform1f(u.uSkyMix, this.skyMix >= 0 ? this.skyMix * this.skyMix * (3 - 2 * this.skyMix) : 0);
+    }
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.tex);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
