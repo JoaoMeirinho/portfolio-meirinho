@@ -15,3 +15,5 @@
   ou pseudo-elemento visível que não são peças e animam essas propriedades (pseudo só se o
   navegador suportar `pseudoElement` no WAAPI). `pieces()` em `split.js` inclui `[data-nosplit]`
   soltos. `bh.holdQuality(on)` em `renderer.js`, chamado por `go()`.
+- v0.10.2: `.ch-inner`/`.d-inner` têm `--bleed` em `style.css`: largura e padding crescem para o lado
+  do buraco, o texto fica no mesmo lugar e o corte do overflow fica longe dele.

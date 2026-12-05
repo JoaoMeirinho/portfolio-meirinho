@@ -22,3 +22,6 @@
       `[data-nosplit]` soltos (◎, ↓, ◂) viraram peças
 - [x] v0.10.1: desempenho na troca: sem desfoque por letra, sem `will-change` em massa, máscara
       só no desktop, parallax do DOM congelado e qualidade adaptativa pausada durante a troca
+- [x] v0.10.2: a caixa de rolagem (`.ch-inner`, `overflow: auto`) cortava as letras que andam para o
+      buraco rente ao texto, desenhando uma linha invisível na troca e com o parallax; ganhou folga
+      (`--bleed`: 240 px à esquerda no desktop, 40 px dos lados + 70 px em cima no celular)
