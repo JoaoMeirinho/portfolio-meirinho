@@ -18,7 +18,10 @@ const root = document.documentElement;
 const view = document.getElementById('view');
 const fx = document.getElementById('fx');
 
+const loader = window.__loader;
+loader?.progress(0.35);
 const bh = new BlackHole(document.getElementById('bh'), { mobile: isTouch });
+loader?.progress(0.7);          // shaders compilados e céu/disco procedurais prontos
 if (!bh.ok) document.body.classList.add('no-webgl');
 const dust = new Dust(document.getElementById('dust'));
 const audio = createAudio(document.getElementById('sound'));
@@ -278,5 +281,11 @@ function loop(now) {
 // e a câmera começa mais longe e se aproxima (abertura de cinema)
 const firstLayout = { ...layoutFor(parseRoute().name), ...viewFor(parseRoute()) };
 Object.assign(bh.state, firstLayout, { warp: 1, zoom: firstLayout.zoom * 0.55 });
+Object.assign(bh.target, bh.state);   // nada se mexe atrás da tela de carregamento
 requestAnimationFrame(loop);
-document.fonts.ready.then(() => go(parseRoute(), { intro: true }));
+// v0.12: fontes prontas + dois frames desenhados → a tela de carregamento sai e,
+// no meio da saída, começa a abertura (a câmera se aproxima e o conteúdo se forma)
+document.fonts.ready
+  .then(() => { loader?.progress(0.92); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })
+  .then(() => loader?.done())
+  .then(() => { document.body.classList.add('is-ready'); go(parseRoute(), { intro: true }); });

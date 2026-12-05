@@ -31,6 +31,7 @@ Nova funcionalidade = nova pasta com os quatro arquivos.
 | [conteudo](conteudo/) | Frente editorial: textos, projetos, STAR, métricas, guia de voz | rascunhos v1 |
 | [imersao](imersao/) | Som ambiente, poeira em profundidade, câmera viva, bloom | protótipo v0.8 |
 | [texturas-blender](texturas-blender/) | Céu 360° e gás do disco pré-renderizados no Blender (Cycles) | protótipo v0.8 |
+| [carregamento](carregamento/) | CSS crítico e tela de carregamento 2D em traços (JM, buraco negro, órbitas, galáxia) | protótipo v0.12 |
 | [deploy](deploy/) | GitHub Pages via Action + preview single-file | parcial (repo privado) |
 
 ## Referência de estilo

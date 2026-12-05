@@ -7,8 +7,34 @@
     <meta name="description" content="Portfólio de João Meirinho, desenvolvedor de software com foco em backend." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='32' rx='30' ry='9' fill='%23ff8a3d'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23000' stroke='%23ffd9b0' stroke-width='2'/%3E%3C/svg%3E" />
     <title>João Meirinho · Portfólio</title>
+    <!-- CSS crítico (v0.12): fundo escuro e tela de carregamento antes do CSS do site
+         chegar; sem isto o primeiro acesso mostrava a página branca e o menu cru -->
+    <style>
+      html, body { margin: 0; background: #08070a; color: #ede3da; }
+      #loader { position: fixed; inset: 0; z-index: 9999; background: #08070a; transition: opacity 0.9s 0.25s ease; }
+      #loader.out { opacity: 0; pointer-events: none; }
+      #loader-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #loader .ld-meta { position: absolute; left: 0; right: 0; bottom: 14vh; display: grid; justify-items: center; gap: 10px;
+        font: 300 11px/1 'Jost Variable', 'Jost', system-ui, sans-serif; letter-spacing: 0.32em; text-transform: uppercase; color: rgba(237, 227, 218, 0.55); }
+      #loader #loader-label { color: #e9c4a0; font-size: 12px; min-height: 12px; }
+      #loader .ld-row { display: flex; gap: 14px; align-items: center; }
+      #loader .ld-row i { width: 28px; height: 1px; background: rgba(237, 227, 218, 0.25); }
+      #loader .ld-corner { position: absolute; font: 300 10px/1.6 system-ui, sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(237, 227, 218, 0.32); }
+      #loader .ld-tl { top: 22px; left: 24px; } #loader .ld-br { bottom: 22px; right: 24px; text-align: right; }
+      body:not(.is-ready) .app { visibility: hidden; }
+    </style>
   </head>
   <body data-view="home">
+    <div id="loader" role="status" aria-label="Carregando">
+      <canvas id="loader-cv" aria-hidden="true"></canvas>
+      <div class="ld-corner ld-tl" aria-hidden="true">JM<br />portfólio</div>
+      <div class="ld-corner ld-br" aria-hidden="true">23°30′S · 47°27′O<br />sorocaba</div>
+      <div class="ld-meta" aria-hidden="true">
+        <span id="loader-label"></span>
+        <span class="ld-row"><i></i>entrando em órbita <span id="loader-pct">00</span><i></i></span>
+      </div>
+    </div>
+    <!--loader-inline-->
     <canvas id="bh" aria-hidden="true"></canvas>
     <div class="shade" aria-hidden="true"></div>
 
@@ -27,7 +53,7 @@
         <p id="hint" class="hint"></p>
         <button id="gyro" class="gyro" type="button" hidden>◎ ativar giroscópio</button>
         <button id="sound" class="sound" type="button" hidden aria-pressed="false">som desligado</button>
-        <p class="build" aria-hidden="true">protótipo v0.11.1</p>
+        <p class="build" aria-hidden="true">protótipo v0.12</p>
       </footer>
     </div>
 
