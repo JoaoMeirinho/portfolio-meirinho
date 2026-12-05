@@ -13,3 +13,4 @@
 - [x] v0.7: giroscópio mais suave: passa-baixa, zona morta de 2°, curso de ±40° com curva suave, amplitude máx. 60% do mouse
 - [ ] Testar em iPhone e Android reais
 - [ ] Efeito extra de hover sobre o próprio buraco (ex.: cursor "puxado" pela gravidade)
+- [x] v0.11: giroscópio ligado por padrão, sem botão (iOS pede permissão no primeiro toque em qualquer lugar); levemente mais sensível (curso 32°, amplitude 0,75, zona morta 1,5°, filtro 0,075)

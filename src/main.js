@@ -27,9 +27,9 @@ const audio = createAudio(document.getElementById('sound'));
 const gyroBtn = document.getElementById('gyro');
 // o mesmo botão serve de aviso: mostra o estado do sensor e some quando não precisa
 let gyroAction = null, gyroHide = 0;
+// v0.11: giroscópio ligado por padrão, sem botão; só avisos curtos quando algo falha
 const gyroMsg = {
-  'need-permission': ['◎ ativar giroscópio', 0],
-  active: ['◉ giroscópio ativo', 1800],
+  active: ['', 1],
   insecure: ['○ giroscópio precisa de https', 6000],
   unavailable: ['○ sem sensor de movimento', 4000],
   denied: ['○ permissão negada', 4000],
@@ -41,7 +41,7 @@ const tilt = createMotion({
     gyroAction = action ?? null;
     gyroBtn.textContent = text;
     gyroBtn.dataset.state = state;
-    gyroBtn.hidden = false;
+    gyroBtn.hidden = !text;
     clearTimeout(gyroHide);
     if (hideAfter) gyroHide = setTimeout(() => { gyroBtn.hidden = true; }, hideAfter);
   },

@@ -4,18 +4,20 @@
 // Giroscópio (v0.6):
 // - Navegadores só entregam DeviceOrientation em contexto seguro (HTTPS ou localhost).
 //   Por isso o servidor de desenvolvimento roda em HTTPS (ver vite.config.js).
-// - iOS 13+ exige permissão disparada por um toque: mostramos um botão.
+// - iOS 13+ exige permissão disparada por um toque: pedimos no primeiro toque (v0.11, sem botão).
 // - Android entrega os eventos direto; se nada chegar em ~2,5 s, avisamos que não há sensor.
 // - Cada situação é informada por onStatus(estado, ação?) para a interface mostrar um aviso.
 
 const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
 
 // ajustes do giroscópio (fáceis de calibrar)
+// v0.11 (João: "levemente mais sensível"): curso 40°→32°, amplitude 0,6→0,75,
+// zona morta 2°→1,5°, filtro um pouco mais rápido
 const GYRO = {
-  filter: 0.06,      // passa-baixa por evento (~60/s): menor = mais suave
-  dead: 2,           // zona morta em graus
-  range: 40,         // graus de inclinação para chegar ao máximo
-  max: 0.6,          // amplitude máxima (1 = igual ao mouse)
+  filter: 0.075,     // passa-baixa por evento (~60/s): menor = mais suave
+  dead: 1.5,         // zona morta em graus
+  range: 32,         // graus de inclinação para chegar ao máximo
+  max: 0.75,         // amplitude máxima (1 = igual ao mouse)
 };
 // graus → -max..max, com zona morta e curva suave (smoothstep)
 function shape(deg) {
@@ -95,15 +97,22 @@ export function createMotion({ onStatus } = {}) {
     return tilt;
   }
   if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-    // iOS: precisa de um toque para pedir permissão
-    status('need-permission', async () => {
+    // iOS: a permissão só pode ser pedida dentro de um gesto. v0.11: sem botão; o
+    // primeiro toque em qualquer lugar da página pede (o iOS mostra o diálogo dele)
+    let asked = false;
+    const ask = async () => {
+      if (asked) return;
+      asked = true;
+      removeEventListener('touchend', ask, true);
+      removeEventListener('click', ask, true);
       try {
         const res = await DeviceOrientationEvent.requestPermission();
-        if (res === 'granted') { listen(); return true; }
+        if (res === 'granted') { listen(); return; }
       } catch { /* negado ou fora de um gesto */ }
       status('denied');
-      return false;
-    });
+    };
+    addEventListener('touchend', ask, { capture: true, passive: true });
+    addEventListener('click', ask, { capture: true, passive: true });
   } else {
     listen();
   }
