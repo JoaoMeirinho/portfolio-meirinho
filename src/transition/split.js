@@ -31,6 +31,9 @@ export function splitText(root) {
   return pieces(root);
 }
 
+// peças: letras, [data-piece] e ícones [data-nosplit] soltos (◎, ↓, ◂), que antes
+// ficavam parados na tela durante a troca
 export function pieces(root) {
-  return [...root.querySelectorAll('.ch, [data-piece]')];
+  return [...root.querySelectorAll('.ch, [data-piece], [data-nosplit]')]
+    .filter((el) => el.matches('.ch, [data-piece]') || !el.parentElement.closest('[data-piece], [data-nosplit]'));
 }

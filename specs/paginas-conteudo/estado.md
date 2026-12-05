@@ -1,5 +1,23 @@
 # Estado: conteúdo
 
+## v0.9 (05/12/2026): conteúdo em camadas
+- `src/content.js`: fases com `lead` (frase de impacto), `metric`, `tags` (= skills desbloqueadas),
+  `star` (lista de cartões S/A/R), `achievement` opcional e `dossier` opcional (TV TEM e Mike on Mars).
+- `src/views.js`: `chapterView` monta órbita + botão "Aproximar do disco" + disco (oculto) + link
+  "Atravessar: dossiê completo"; `dossierView` é a página além do horizonte (seções com texto, lista,
+  fluxo antes/depois e anel do loop em CSS trig).
+- `src/progress.js`: fases visitadas em `localStorage` (`jm.visited.v1`, com try/catch), contagem de
+  skills e toasts.
+- `src/main.js`: rota `#/<id>/dossie`; ↓/↑ abrem/fecham o disco; no dossiê a roda só rola o texto e
+  Esc volta à órbita; layout do buraco `dossier` (câmera mais perto, deslocada).
+- Ordem das fases: Origem, Órbita dupla, TV TEM, Semana da Tecnologia, Sinais (IC), Mike on Mars, Contato.
+
+Problemas conhecidos / suposições:
+- Elementos com parallax nunca ficam "estáveis" para o Playwright: nos testes, clique com `force: true`.
+- Textos ainda são rascunho; revisão do João pendente.
+- Dossiê usa parágrafos inteiros como peça da transição (não letra a letra) para não pesar no celular.
+
+
 Suposições a validar com o João:
 - Na fase TV TEM, a frase "serviços desacoplados, filas e jobs, deploy em servidores" veio do resumo
   geral do currículo, não necessariamente do estágio.
