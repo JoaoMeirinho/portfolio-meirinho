@@ -8,7 +8,8 @@ import { Dust } from './transition/dust.js';
 import { splitText } from './transition/split.js';
 import { crumble, rebuild, flash } from './transition/cosmic.js';
 import { chapters } from './content.js';
-import { homeView, chapterView } from './views.js';
+import { homeView, chapterView, dossierView } from './views.js';
+import { visit, toast } from './progress.js';
 import { attachMenu } from './menu.js';
 import { createAudio } from './audio.js';
 
@@ -46,7 +47,14 @@ const tilt = createMotion({
   },
 });
 const hint = document.getElementById('hint');
-hint.textContent = isTouch ? 'incline · deslize' : 'mova o mouse · role ou use ↑ ↓ enter';
+const hints = {
+  home: isTouch ? 'incline · deslize' : 'mova o mouse · role ou use ↑ ↓ enter',
+  chapter: isTouch ? 'deslize ↔ fases' : 'role ou ← → troca de fase · ↓ aproxima',
+  plain: isTouch ? 'deslize ↔ fases' : 'role ou ← → troca de fase',
+  dossier: isTouch ? 'role para ler' : 'role para ler · esc volta',
+};
+const setHint = (name) => { hint.textContent = hints[name] ?? ''; };
+setHint('home');
 
 // ---------- layout do buraco negro por tela ----------
 function layoutFor(name) {
@@ -55,8 +63,11 @@ function layoutFor(name) {
   if (portrait) {
     return name === 'home'
       ? { offX: 0.1, offY: 0.1, zoom: 0.8, titleAlpha: 0, titleW: 17, titleY: 0 }
-      : { offX: 0.08, offY: 0.36, zoom: 0.6, titleAlpha: 0, titleW: 17, titleY: 0 };
+      : name === 'dossier'
+        ? { offX: 0.0, offY: 0.5, zoom: 1.2, titleAlpha: 0, titleW: 17, titleY: 0 }
+        : { offX: 0.08, offY: 0.36, zoom: 0.6, titleAlpha: 0, titleW: 17, titleY: 0 };
   }
+  if (name === 'dossier') return { offX: -aspect * 0.34, offY: 0.0, zoom: 2.1, titleAlpha: 0, titleW: 40, titleY: 0 };
   return name === 'home'
     ? { offX: aspect * 0.2, offY: 0.02, zoom: 1.35, titleAlpha: 0, titleW: 40, titleY: 0 }
     : { offX: -aspect * 0.3, offY: 0.0, zoom: 1.15, titleAlpha: 0, titleW: 40, titleY: 0 };
@@ -64,9 +75,11 @@ function layoutFor(name) {
 
 // ---------- roteamento ----------
 function parseRoute() {
-  const id = location.hash.replace(/^#\/?/, '');
+  const [id, sub] = location.hash.replace(/^#\/?/, '').split('/');
   const idx = chapters.findIndex((c) => c.id === id);
-  return idx >= 0 ? { name: 'chapter', index: idx } : { name: 'home', index: -1 };
+  if (idx < 0) return { name: 'home', index: -1 };
+  if (sub === 'dossie' && chapters[idx].dossier) return { name: 'dossier', index: idx };
+  return { name: 'chapter', index: idx };
 }
 
 let current = null;
@@ -75,14 +88,53 @@ let queued = null;
 let detachMenu = null;
 
 function mount(route) {
-  view.innerHTML = route.name === 'home' ? homeView() : chapterView(route.index);
+  const first = route.name === 'chapter' && visit(chapters[route.index].id);
+  view.innerHTML = route.name === 'home' ? homeView() : route.name === 'dossier' ? dossierView(route.index) : chapterView(route.index);
   const el = view.firstElementChild;
   splitText(el);
   document.body.dataset.view = route.name;
+  setHint(route.name);
   document.title = route.name === 'home' ? 'João Meirinho · Portfólio' : `${chapters[route.index].title} · João Meirinho`;
+  if (route.name === 'chapter') { attachDisk(el); if (!diskToggle) setHint('plain'); }
+  if (first) {
+    const c = chapters[route.index];
+    setTimeout(() => {
+      if (c.tags.length) toast(`${c.tags.length} ${c.tags.length > 1 ? 'skills desbloqueadas' : 'skill desbloqueada'}`, c.tags.join(' · '));
+      if (c.achievement) setTimeout(() => toast('Conquista desbloqueada', c.achievement.title), 900);
+    }, 1400);
+  }
   detachMenu?.();
   detachMenu = route.name === 'home' ? attachMenu(el, bh, audio) : null;
   return el;
+}
+
+// ---------- disco (segunda camada da fase) ----------
+let diskToggle = null;
+function attachDisk(el) {
+  const btn = el.querySelector('.zoom');
+  const disk = el.querySelector('.disk');
+  diskToggle = null;
+  if (!btn || !disk) return;
+  const set = (open) => {
+    if (open === (btn.getAttribute('aria-expanded') === 'true')) return;
+    btn.setAttribute('aria-expanded', String(open));
+    el.classList.toggle('is-disk', open);
+    audio.tick?.();
+    bh.target.zoom = layoutFor('chapter').zoom * (open ? 1.18 : 1);   // câmera se aproxima do disco
+    if (open) {
+      disk.hidden = false;
+      const cards = disk.querySelectorAll('.star-card, .horizon');
+      cards.forEach((c, i) => c.animate(
+        [{ opacity: 0, transform: 'translateY(18px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'none' }],
+        { duration: 700, delay: 80 + i * 120, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+      setTimeout(() => btn.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    } else {
+      disk.hidden = true;
+      el.querySelector('.ch-inner').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+  btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  diskToggle = set;
 }
 
 async function go(route, { intro = false } = {}) {
@@ -123,6 +175,7 @@ function step(dir) {
   if (busy || now - lastStep < 700) return;
   lastStep = now;
   const r = current;
+  if (r.name === 'dossier') return;   // no dossiê a roda só rola o texto
   let target;
   if (r.name === 'home') target = dir > 0 ? 0 : null;
   else target = r.index + dir;
@@ -156,7 +209,10 @@ addEventListener('touchend', (e) => {
 
 addEventListener('keydown', (e) => {
   if (!current) return;
+  if (current.name === 'dossier' && e.key === 'Escape') location.hash = `#/${chapters[current.index].id}`;
   if (current.name === 'chapter') {
+    if (e.key === 'ArrowDown' && diskToggle) { e.preventDefault(); diskToggle(true); return; }
+    if (e.key === 'ArrowUp' && diskToggle) { e.preventDefault(); diskToggle(false); return; }
     if (e.key === 'Escape') location.hash = '#/';
     else if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);

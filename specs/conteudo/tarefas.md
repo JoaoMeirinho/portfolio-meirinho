@@ -25,7 +25,8 @@
 - [x] Órbita + cartão STAR de todas as fases (v1, aguardando revisão)
 - [ ] Dossiês dos 2–3 projetos principais (com diagrama de arquitetura)
 - [ ] Árvore de skills e missões secundárias
-- [ ] Atualizar `src/content.js` e o schema (campos `star`, `metric`, `evidence`, `skills`)
+- [x] Atualizar `src/content.js` e o schema (v0.9: `star`, `metric`, `achievement`, `dossier`)
+- [ ] Ajustar textos conforme a revisão do João no site
 
 ## Etapa 4: revisão e publicação
 - [ ] Revisão do João por PR

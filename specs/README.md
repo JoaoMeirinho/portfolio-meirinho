@@ -27,8 +27,8 @@ Nova funcionalidade = nova pasta com os quatro arquivos.
 | [interacao-movimento](interacao-movimento/) | Mouse (desktop) e giroscópio (celular) inclinam a câmera | protótipo v0.8 |
 | [menu](menu/) | Tela inicial com título e menu lateral estilo jogo | protótipo v0.8 |
 | [cosmic-transition](cosmic-transition/) | Página "esfarela", é sugada pelo buraco e se reconstrói | protótipo v0.8 |
-| [paginas-conteudo](paginas-conteudo/) | Fases da história (currículo) e contato | texto provisório |
-| [conteudo](conteudo/) | Frente editorial: textos, projetos, STAR, métricas, guia de voz | plano |
+| [paginas-conteudo](paginas-conteudo/) | Fases em camadas (órbita, disco STAR, dossiê), conquistas e contato | protótipo v0.9 (texto em revisão) |
+| [conteudo](conteudo/) | Frente editorial: textos, projetos, STAR, métricas, guia de voz | rascunhos v1 |
 | [imersao](imersao/) | Som ambiente, poeira em profundidade, câmera viva, bloom | protótipo v0.8 |
 | [texturas-blender](texturas-blender/) | Céu 360° e gás do disco pré-renderizados no Blender (Cycles) | protótipo v0.8 |
 | [deploy](deploy/) | GitHub Pages via Action + preview single-file | parcial (repo privado) |
