@@ -11,7 +11,8 @@
 ## Etapa 2: entrevistas STAR
 - [ ] Mike on Mars (primeira entrevista)
 - [x] TV TEM: métricas recebidas e rascunho v1 (`rascunhos/fase-tv-tem.md`)
-- [ ] TV TEM: confirmar publicação dos números e detalhes técnicos
+- [x] TV TEM: publicação aprovada e detalhes técnicos (rascunho v2)
+- [ ] TV TEM: revisão do texto pelo João
 - [ ] Segundo dossiê (BookApi, se aprovado)
 - [ ] IC (método e pergunta de pesquisa; sem resultados)
 - [ ] Minicurso de Docker e certificação AWS

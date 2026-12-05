@@ -34,7 +34,7 @@ Confirmado pelo João: **Mike on Mars** é o único repo que entra por enquanto.
 | financiai, Portfolio, automatego e outros | Gerado no Lovable / placeholder / pequenos | Não recomendo |
 
 ### Outros materiais confirmados
-- **Certificação AWS** (destacar; nível e data a confirmar).
+- **Certificação AWS Certified Cloud Practitioner** (destacar; não está no currículo de dez/2026; data a confirmar).
 - **Minicurso de Docker** ministrado na Semana da Tecnologia 2026 da Fatec Sorocaba.
 - **TV TEM:** nenhum repo pode ser mostrado (todos internos). Métricas recebidas; rascunho em `rascunhos/fase-tv-tem.md`.
 - **IC:** fase inicial, sem resultados. Proposta lida (05/12/2026): X/Twitter como fonte; políticas
@@ -45,8 +45,8 @@ Confirmado pelo João: **Mike on Mars** é o único repo que entra por enquanto.
 ## Fontes de métricas (preencher)
 | Métrica | Valor | Fonte | Pode publicar? |
 |---|---|---|---|
-| Relatórios do sistema orçamentário legado (ASP.NET, 20+ anos) | ~15 min → 5–7 s | Relato do João, 05/12/2026 | a confirmar |
-| Portal de faturas e cobranças (Laravel) | ≥60% menos tempo que o processo manual | Relato do João, 05/12/2026 | a confirmar |
+| Relatórios do sistema orçamentário legado (ASP.NET, 20+ anos) | ~15 min → 5–7 s | Relato do João, 05/12/2026 | sim, com o nome TV TEM |
+| Portal de faturas e cobranças (Laravel) | ≥60% menos tempo que o processo manual | Relato do João, 05/12/2026 | sim, com o nome TV TEM |
 | Mike on Mars | 5º de 25 no Space Apps Sorocaba 2026 | README do repo + notícia da Prefeitura | sim (público) |
 
 ## Suposições
