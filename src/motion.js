@@ -18,13 +18,17 @@ const GYRO = {
   dead: 1.5,         // zona morta em graus
   range: 32,         // graus de inclinação para chegar ao máximo
   max: 0.75,         // amplitude máxima (1 = igual ao mouse)
+  // v0.11.1 (João: "na vertical há pouco movimento"): o eixo vertical (frente/trás)
+  // pesa bem menos na câmera que o lateral, então ganha curso menor e amplitude cheia
+  rangeY: 22,
+  maxY: 1.0,
 };
 // graus → -max..max, com zona morta e curva suave (smoothstep)
-function shape(deg) {
+function shape(deg, range = GYRO.range, max = GYRO.max) {
   const s = Math.sign(deg);
-  const d = Math.max(0, Math.abs(deg) - GYRO.dead) / (GYRO.range - GYRO.dead);
+  const d = Math.max(0, Math.abs(deg) - GYRO.dead) / (range - GYRO.dead);
   const t = Math.min(1, d);
-  return s * t * t * (3 - 2 * t) * GYRO.max;
+  return s * t * t * (3 - 2 * t) * max;
 }
 
 export function createMotion({ onStatus } = {}) {
@@ -64,7 +68,7 @@ export function createMotion({ onStatus } = {}) {
     smooth.b += (b - smooth.b) * GYRO.filter;
     smooth.g += (g - smooth.g) * GYRO.filter;
     tilt.x = shape(smooth.g - base.g);
-    tilt.y = shape(smooth.b - base.b);
+    tilt.y = shape(smooth.b - base.b, GYRO.rangeY, GYRO.maxY);
     tilt.source = 'gyro';
   };
 

@@ -33,6 +33,7 @@ uniform float uTitleW;
 uniform samplerCube uSky;  // céu pré-renderizado (codificado: sqrt(cor/4))
 uniform samplerCube uSky2; // céu do Blender durante a troca (uSkyMix 0..1)
 uniform float uSkyMix;
+uniform vec2 uTiltGain;   // quanto a inclinação gira a câmera (x = lateral, y = vertical)
 uniform vec3 uView;       // ângulo da câmera por tela: inclinação, giro em volta, rolagem
 uniform sampler2D uDisk;
 uniform vec2 uDiskSize;   // tamanho da textura do disco (para escolher o mipmap)
@@ -162,8 +163,8 @@ void main() {
 
   // câmera quase rente ao disco, girada para o disco cruzar a tela na diagonal
   float D = 24.0;
-  float pitch = uView.x + uTilt.y * 0.06;
-  float yaw = uView.y + uTilt.x * 0.22;
+  float pitch = uView.x + uTilt.y * uTiltGain.y;
+  float yaw = uView.y + uTilt.x * uTiltGain.x;
   vec3 camPos = D * vec3(sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch));
   vec3 fwd = normalize(-camPos);
   vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), fwd));

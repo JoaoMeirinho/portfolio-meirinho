@@ -74,7 +74,7 @@ export class BlackHole {
     this.prog = prog;
 
     this.u = {};
-    for (const n of ['uRes', 'uTime', 'uTilt', 'uOffset', 'uZoom', 'uWarp', 'uHover', 'uTitle', 'uTitleAlpha', 'uTitleAspect', 'uTitleW', 'uTitleY', 'uSky', 'uSky2', 'uSkyMix', 'uView', 'uDisk', 'uDiskSize']) {
+    for (const n of ['uRes', 'uTime', 'uTilt', 'uOffset', 'uZoom', 'uWarp', 'uHover', 'uTitle', 'uTitleAlpha', 'uTitleAspect', 'uTitleW', 'uTitleY', 'uSky', 'uSky2', 'uSkyMix', 'uView', 'uTiltGain', 'uDisk', 'uDiskSize']) {
       this.u[n] = gl.getUniformLocation(prog, n);
     }
 
@@ -97,6 +97,8 @@ export class BlackHole {
 
     this.skyMix = -1;          // >= 0 enquanto o céu do Blender aparece por cima do procedural
     gl.uniform1i(this.u.uSky2, 5);
+    // v0.11.1: no celular o eixo vertical do giroscópio gira bem mais a câmera
+    gl.uniform2f(this.u.uTiltGain, 0.22, this.mobile ? 0.15 : 0.06);
     gl.uniform1f(this.u.uSkyMix, 0);
 
     this.resize();
