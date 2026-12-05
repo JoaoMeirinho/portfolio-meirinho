@@ -1,4 +1,4 @@
-# Rascunho: Mike on Mars (v1, 05/12/2026)
+# Rascunho: Mike on Mars (v2, 05/12/2026)
 
 Fontes: relato do João (05/12/2026), README, slides e código do repo público
 `Out-Of-Space-Exception/mike-on-mars`. Tudo aqui é público.
@@ -15,9 +15,11 @@ Fontes: relato do João (05/12/2026), README, slides e código do repo público
 - **S/T:** No NASA Space Apps Challenge 2026 (desafio *Junior Astronaut Mission Trainer*), nosso time
   de seis pessoas tinha um fim de semana para criar um treinador de missão para crianças de 7 a 12
   anos. Eu fazia parte da dupla de desenvolvimento.
-- **A:** Implementei funcionalidades do jogo em Godot 4, cuidando principalmente do código, e ajudei
-  a desenhar a gamificação: barras de recursos, eventos e cartas colecionáveis. Também fiz artes
-  específicas e os efeitos sonoros e a música.
+- **A:** Na dupla de dev, transformei em código as ideias de arte, som e jogo do time: construção
+  na grade, estufa e plantas, exploração com tubo de amostra, tempestades solares com dados da
+  DONKI, base que continua crescendo com o jogo fechado e álbum de cartas. O desafio maior era de
+  produto: equilibrar o jogo para não ficar simples demais para quem tem 12 anos nem difícil demais
+  para quem tem 7. Também fiz artes de menu e integrei os sons ao jogo.
 - **R:** O jogo roda no navegador, no celular e no computador, em 4 idiomas, com 36 cartas com
   fonte NASA e tempestades solares vindas da base DONKI. Ficou em **5º lugar entre 25 projetos**
   no Demo Day de Sorocaba (19/11/2026).
@@ -28,16 +30,13 @@ Fontes: relato do João (05/12/2026), README, slides e código do repo público
    (combina com o disco de acreção).
 3. **Dados reais:** tempestades solares de 2024 que chegaram a Marte, baixadas da API DONKI
    por script e empacotadas no jogo.
-4. **O que eu fiz:** funcionalidades X, Y, Z (a confirmar), artes, sons.
+4. **O que eu fiz:** as seis mecânicas centrais (lista no cartão), artes de menu, integração dos sons.
+4b. **O problema de produto:** um jogo para 7 e para 12 anos ao mesmo tempo. Como as barras que
+   crescem com a casa, a ausência de game over e as raridades das cartas resolvem isso.
 5. **Trabalho em equipe:** 6 pessoas, 3 duplas, repositório organizado por passos para quem não
    sabia git.
 6. **Links:** jogar, vídeo do pitch (29 s), repositório, notícia da Prefeitura.
 7. **O que eu faria diferente.**
 
 ## Perguntas abertas
-- Quais funcionalidades exatamente foram suas? Exemplos do jogo: construção na grade,
-  estufa e plantas, exploração e tubo de amostra, eventos e tempestades solares (DONKI),
-  base salva que cresce com o jogo fechado, álbum de cartas, idiomas.
-- Quais artes você fez?
-- Qual sugestão sua de gamificação entrou no jogo?
-- Algum problema técnico difícil no fim de semana (build web, desempenho no celular)?
+- Nenhuma bloqueante. Revisar o texto no PR.

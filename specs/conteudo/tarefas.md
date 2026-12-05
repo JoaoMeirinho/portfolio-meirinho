@@ -11,18 +11,18 @@
 
 ## Etapa 2: entrevistas STAR
 - [x] Mike on Mars: rascunho v1 (`rascunhos/fase-mike-on-mars.md`)
-- [ ] Mike on Mars: confirmar funcionalidades que foram do João
+- [x] Mike on Mars: funcionalidades confirmadas (rascunho v2)
 - [x] TV TEM: métricas recebidas e rascunho v1 (`rascunhos/fase-tv-tem.md`)
 - [x] TV TEM: publicação aprovada e detalhes técnicos (rascunho v2)
 - [ ] TV TEM: revisão do texto pelo João
 - [ ] Segundo dossiê: TV TEM (sem código, com diagrama) no lugar do BookApi
 - [ ] IC (método e pergunta de pesquisa; sem resultados)
 - [ ] Minicurso de Docker e certificação AWS
-- [ ] Demais fases (Origem, Órbita dupla, Semana da Tecnologia)
+- [x] Demais fases: rascunho v1 (`rascunhos/demais-fases.md`)
 
 ## Etapa 3: escrita
 - [ ] Guia de voz validado com amostra de texto
-- [ ] Órbita + cartão STAR de todas as fases
+- [x] Órbita + cartão STAR de todas as fases (v1, aguardando revisão)
 - [ ] Dossiês dos 2–3 projetos principais (com diagrama de arquitetura)
 - [ ] Árvore de skills e missões secundárias
 - [ ] Atualizar `src/content.js` e o schema (campos `star`, `metric`, `evidence`, `skills`)
