@@ -13,3 +13,7 @@
 - [ ] Efeito de "espaguetificação" (esticar letras na direção do centro)
 - [ ] Leitores de tela: letras em spans podem ser lidas soletradas em alguns leitores; testar e,
       se preciso, usar `aria-label` no bloco + `aria-hidden` nas letras
+- [x] v0.10: erosão orgânica (João: "engessado", pontos indo e voltando, frases inteiras sugadas):
+      letras se desfazem no lugar, ordem por campo de ruído + distância, fluxo num só sentido,
+      blocos (`[data-piece]` grandes) corroídos por máscara, poeira em rastros finos que somem antes
+      do centro; na volta as letras se condensam no lugar e a poeira converge de perto

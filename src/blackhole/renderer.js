@@ -3,6 +3,7 @@ import { createTitleCanvas } from './titleTexture.js';
 import { loadSky, loadDisk } from './baked.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
+const ANGLE = { pitch: 1, yaw: 1, roll: 1 };
 
 /**
  * Renderiza o buraco negro em tela cheia num <canvas> WebGL2.
@@ -26,7 +27,7 @@ export class BlackHole {
     this.warmup = 90;        // ignora os primeiros frames (compilação, intro) na adaptação
     this.halfRate = false;   // renderiza 1 a cada 2 frames quando o aparelho não aguenta
     this.frameIndex = 0;
-    this.state = { tiltX: 0, tiltY: 0, offX: 0, offY: 0, zoom: 1.3, warp: 1, hover: 0, titleAlpha: 1, titleW: 44, titleY: 0 };
+    this.state = { tiltX: 0, tiltY: 0, offX: 0, offY: 0, zoom: 1.3, warp: 1, hover: 0, titleAlpha: 1, titleW: 44, titleY: 0, pitch: 0.115, yaw: 0, roll: 0.24 };
     this.target = { ...this.state, warp: 0 };
     this.frameTimes = [];
     this.good = 0;
@@ -73,7 +74,7 @@ export class BlackHole {
     this.prog = prog;
 
     this.u = {};
-    for (const n of ['uRes', 'uTime', 'uTilt', 'uOffset', 'uZoom', 'uWarp', 'uHover', 'uTitle', 'uTitleAlpha', 'uTitleAspect', 'uTitleW', 'uTitleY', 'uSky', 'uSky2', 'uSkyMix', 'uDisk', 'uDiskSize']) {
+    for (const n of ['uRes', 'uTime', 'uTilt', 'uOffset', 'uZoom', 'uWarp', 'uHover', 'uTitle', 'uTitleAlpha', 'uTitleAspect', 'uTitleW', 'uTitleY', 'uSky', 'uSky2', 'uSkyMix', 'uView', 'uDisk', 'uDiskSize']) {
       this.u[n] = gl.getUniformLocation(prog, n);
     }
 
@@ -282,7 +283,8 @@ export class BlackHole {
   frame(time, dt) {
     const s = this.state, t = this.target;
     const k = 1 - Math.pow(0.0015, dt / 1000); // suavização independente de FPS
-    for (const key in t) s[key] = lerp(s[key], t[key], key === 'warp' ? k * 1.4 : k);
+    // o ângulo da câmera muda mais devagar (um movimento de câmera, não um corte)
+    for (const key in t) s[key] = lerp(s[key], t[key], key === 'warp' ? k * 1.4 : ANGLE[key] ? k * 0.4 : k);
     if (!this.ok) return;
     this.#adapt(dt);
     // a 30fps o frame ímpar não redesenha (o canvas mantém a imagem anterior)
@@ -303,6 +305,7 @@ export class BlackHole {
     gl.uniform1f(u.uTitleAspect, this.titleAspect || 4);
     gl.uniform1f(u.uTitleW, s.titleW);
     gl.uniform1f(u.uTitleY, s.titleY);
+    gl.uniform3f(u.uView, s.pitch, s.yaw, s.roll);
     if (this.skyMix >= 0) {
       this.skyMix = Math.min(1, this.skyMix + dt / 2500);
       if (this.skyMix >= 1) this.#finishSky();

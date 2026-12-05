@@ -57,6 +57,21 @@ const setHint = (name) => { hint.textContent = hints[name] ?? ''; };
 setHint('home');
 
 // ---------- layout do buraco negro por tela ----------
+// v0.10: cada fase mostra o buraco de um ângulo diferente (pitch = inclinação da
+// câmera sobre o disco, yaw = volta em torno dele, roll = rolagem da imagem).
+// A câmera viaja até o novo ângulo durante a reconstrução da página.
+const HOME_VIEW = { pitch: 0.115, yaw: 0, roll: 0.24 };
+const VIEWS = {
+  origem: { pitch: 0.035, yaw: 0.3, roll: -0.08 },        // rente ao disco: linha fina e arco enorme
+  orbita: { pitch: 0.42, yaw: 0.9, roll: 0.45 },          // de cima e de lado: disco aberto em elipse
+  'tv-tem': { pitch: -0.22, yaw: -0.5, roll: -0.3 },      // por baixo do disco
+  semana: { pitch: 0.85, yaw: 1.6, roll: 0.15 },          // quase de cima: anéis concêntricos
+  sinais: { pitch: 0.16, yaw: -1.2, roll: 1.05 },         // disco quase em pé
+  'mike-on-mars': { pitch: -0.08, yaw: 2.4, roll: 2.75 }, // virado: lado brilhante à direita
+  contato: { pitch: 0.28, yaw: -2.2, roll: -0.5 },
+};
+const viewFor = (route) => (route?.index >= 0 && VIEWS[chapters[route.index].id]) || HOME_VIEW;
+
 function layoutFor(name) {
   const w = innerWidth, h = innerHeight, aspect = w / h;
   const portrait = aspect < 0.9;
@@ -151,7 +166,7 @@ async function go(route, { intro = false } = {}) {
     flash(fx, bh.center());
   }
 
-  const lay = layoutFor(route.name);
+  const lay = { ...layoutFor(route.name), ...viewFor(route) };
   Object.assign(bh.target, lay);
   const el = mount(route);
   current = route;
@@ -256,7 +271,7 @@ function loop(now) {
 
 // estado inicial: buraco "formando" (warp alto) e conteúdo saindo dele
 // e a câmera começa mais longe e se aproxima (abertura de cinema)
-const firstLayout = layoutFor(parseRoute().name);
+const firstLayout = { ...layoutFor(parseRoute().name), ...viewFor(parseRoute()) };
 Object.assign(bh.state, firstLayout, { warp: 1, zoom: firstLayout.zoom * 0.55 });
 requestAnimationFrame(loop);
 document.fonts.ready.then(() => go(parseRoute(), { intro: true }));
