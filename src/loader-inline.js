@@ -125,6 +125,7 @@
   addEventListener('resize', resize);
 
   var HOLD = 1050, MORPH = 750, CYCLE = HOLD + MORPH;
+  var MIN = 3000;                            // fica pelo menos 3 s (várias transformações)
   var t0 = performance.now(), prog = 0, shown = 0, exiting = 0, exitT = 0, raf = 0, label = document.getElementById('loader-label');
   var pct = document.getElementById('loader-pct');
   var ease = function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
@@ -139,7 +140,7 @@
     var m = reduced ? 0 : ph < HOLD ? 0 : ease((ph - HOLD) / MORPH);
     var li = (cyc + (m > 0.5 ? 1 : 0)) % shapes.length;   // o nome troca no meio da transformação
     if (li !== lastIdx && label) { lastIdx = li; label.textContent = shapes[li].label; }
-    shown += (prog - shown) * 0.08;
+    shown += (Math.min(prog, t / MIN) - shown) * 0.08;   // não passa do tempo mínimo
 
     var R = Math.min(W, H) * (W < H ? 0.24 : 0.16);   // raio da forma (maior em retrato)
     var cx = W / 2, cy = H / 2 - R * 0.15;
@@ -237,7 +238,6 @@
   }
   raf = requestAnimationFrame(frame);
 
-  var MIN = 1500;                           // mostra pelo menos uma transformação
   window.__loader = {
     progress: function (p) { prog = Math.max(prog, Math.min(1, p)); },
     done: function () {

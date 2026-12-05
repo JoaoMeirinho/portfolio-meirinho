@@ -713,3 +713,36 @@ body[data-view='dossier'] .shade {
 
 .gyro[data-state='insecure'], .gyro[data-state='unavailable'], .gyro[data-state='denied'] { color: var(--ink-3); border-style: dashed; }
 .gyro[data-state='active'] { color: var(--ember); }
+
+/* ---------- cursor personalizado (src/cursor.js) ---------- */
+.has-cursor, .has-cursor * { cursor: none !important; }
+.cur { position: fixed; inset: 0; z-index: 10000; pointer-events: none; opacity: 0; transition: opacity 0.35s; }
+.cur.is-on { opacity: 1; }
+.cur-ring, .cur-dot { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.cur-o {
+  position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid rgba(237, 227, 218, 0.28);
+  transition: transform 0.5s var(--ease-out), border-color 0.4s;
+}
+/* arco do "disco": brilho creme que gira em volta do anel */
+.cur-arc {
+  position: absolute; inset: -1px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 55%, rgba(233, 196, 160, 0.15) 70%, var(--ember) 92%, transparent 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  animation: cur-spin 3.2s linear infinite;
+  filter: drop-shadow(0 0 3px rgba(233, 196, 160, 0.6));
+}
+.cur-dot i {
+  position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--ink); box-shadow: 0 0 6px rgba(237, 227, 218, 0.7);
+  transition: transform 0.4s var(--ease-out), background-color 0.3s, box-shadow 0.3s;
+}
+/* sobre algo clicável: o anel abre e o ponto vira um pequeno buraco negro */
+.cur.is-hot .cur-o { transform: scale(1.55); border-color: rgba(233, 196, 160, 0.5); }
+.cur.is-hot .cur-arc { animation-duration: 1.4s; }
+.cur.is-hot .cur-dot i { transform: scale(1.9); background: var(--void); box-shadow: 0 0 0 1px var(--ember), 0 0 8px rgba(233, 196, 160, 0.8); }
+.cur.is-down .cur-o { transform: scale(0.7); transition-duration: 0.15s; }
+.cur.is-hot.is-down .cur-o { transform: scale(1.2); }
+@keyframes cur-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .cur-arc { animation: none; } }

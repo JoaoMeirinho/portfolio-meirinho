@@ -6,3 +6,4 @@
 - **Testar no celular:** `npm run dev` agora sobe em `https://IP-DO-PC:5173`; aceitar o aviso de
   certificado autoassinado uma vez. `npm run dev:http` volta ao HTTP (sem giroscópio no celular).
 - Suposição: Android não pede permissão (Chrome entrega eventos direto em HTTPS).
+- Cursor: `src/cursor.js` (`attachCursor()` em `main.js`), estilos no fim de `src/style.css` (`.cur*`, `.has-cursor` esconde o cursor nativo). Elementos clicáveis: seletor `HOT`; `data-cursor` marca outros.

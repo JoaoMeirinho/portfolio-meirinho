@@ -9,5 +9,5 @@ detalhes e a paleta do site.
 ## Critérios de aceite
 - Nenhum quadro branco ou sem estilo no primeiro acesso.
 - A tela cobre a compilação dos shaders e o carregamento das fontes, com no mínimo uma
-  transformação visível (~1,5 s), e sai suavemente para a abertura do site.
+  transformação visível (no mínimo 3 s), e sai suavemente para a abertura do site.
 - Funciona no celular e respeita `prefers-reduced-motion` (sem transformação, só a forma parada).

@@ -13,6 +13,7 @@ import { visit, toast } from './progress.js';
 import { attachMenu } from './menu.js';
 import { createAudio } from './audio.js';
 import { attachLogo } from './logo.js';
+import { attachCursor } from './cursor.js';
 
 const isTouch = matchMedia('(pointer: coarse)').matches;
 const root = document.documentElement;
@@ -27,6 +28,7 @@ if (!bh.ok) document.body.classList.add('no-webgl');
 const dust = new Dust(document.getElementById('dust'));
 const audio = createAudio(document.getElementById('sound'));
 const logo = attachLogo(document.querySelector('.brand'));
+attachCursor();
 
 // ---------- movimento (mouse / giroscópio) ----------
 const gyroBtn = document.getElementById('gyro');
