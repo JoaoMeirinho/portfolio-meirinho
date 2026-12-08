@@ -30,5 +30,5 @@ Suposições a validar com o João:
 - `achievement.verify` (opcional): link do Credly; quando preenchido, o cartão vira link com
   "Verificar credencial ↗".
 - CSS `.a-medal`: disco claro de 56 px, brilho âmbar que "respira" (desligado em reduced-motion).
-- Pendente: arquivo `src/assets/badges/aws-ccp.png` (arte oficial) e o link de verificação.
+- Link de verificação preenchido. Pendente: arquivo `src/assets/badges/aws-ccp.png` (arte oficial).
 - O toast de conquista continua com ✦.

@@ -6,7 +6,8 @@
 - [x] v0.9: três camadas por fase (órbita, disco com cartões STAR, dossiê em `#/<id>/dossie`)
 - [x] v0.9: skills desbloqueadas por fase, toasts de conquista, progresso no menu e árvore de skills no contato
 - [x] v1.2: selo oficial da AWS no lugar da estrela da conquista (medalha clara, arte intacta)
-- [ ] Adicionar `src/assets/badges/aws-ccp.png` (Credly) e o link `verify` da credencial
+- [x] Link `verify` da credencial (Credly)
+- [ ] Adicionar `src/assets/badges/aws-ccp.png` (arte oficial do Credly)
 - [ ] **Revisar textos com o João** (rascunho v0.9 vindo de `specs/conteudo/rascunhos/`)
 - [ ] Missões secundárias (sem conteúdo aprovado ainda)
 - [ ] Projetos com imagens/links (ex.: repositórios do GitHub)
