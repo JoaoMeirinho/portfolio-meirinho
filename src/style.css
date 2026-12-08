@@ -415,9 +415,9 @@ a.achievement:hover, a.achievement:focus-visible { border-color: rgba(233, 196, 
 .a-medal {
   position: relative;
   flex: none;
-  width: 56px;
-  height: 56px;
-  padding: 5px;
+  width: 64px;
+  height: 64px;
+  padding: 6px;
   border-radius: 50%;
   background: radial-gradient(circle at 38% 32%, #ffffff 0%, #f7f1ea 60%, #ecdfd2 100%);
   box-shadow:

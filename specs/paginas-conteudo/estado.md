@@ -29,6 +29,6 @@ Suposições a validar com o João:
   carregado por `import.meta.glob` em `src/views.js`. Sem o arquivo, volta a estrela (build não quebra).
 - `achievement.verify` (opcional): link do Credly; quando preenchido, o cartão vira link com
   "Verificar credencial ↗".
-- CSS `.a-medal`: disco claro de 56 px, brilho âmbar que "respira" (desligado em reduced-motion).
-- Link de verificação preenchido. Pendente: arquivo `src/assets/badges/aws-ccp.png` (arte oficial).
+- CSS `.a-medal`: disco claro de 64 px, brilho âmbar que "respira" (desligado em reduced-motion).
+- Link de verificação e arte oficial (`src/assets/badges/aws-ccp.png`, 510 px, do Credly) no lugar.
 - O toast de conquista continua com ✦.
