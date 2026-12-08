@@ -23,3 +23,12 @@ Suposições a validar com o João:
   geral do currículo, não necessariamente do estágio.
 - Título da fase 4 ("Sinais de IA") e nomes de fases são criativos, não oficiais.
 - Tags de tecnologia por fase foram inferidas.
+
+## v1.2 (08/12/2026): selo oficial nas conquistas
+- `achievement.badge` (em `src/content.js`) aponta para `src/assets/badges/<id>.{png,webp,svg,jpg}`,
+  carregado por `import.meta.glob` em `src/views.js`. Sem o arquivo, volta a estrela (build não quebra).
+- `achievement.verify` (opcional): link do Credly; quando preenchido, o cartão vira link com
+  "Verificar credencial ↗".
+- CSS `.a-medal`: disco claro de 56 px, brilho âmbar que "respira" (desligado em reduced-motion).
+- Pendente: arquivo `src/assets/badges/aws-ccp.png` (arte oficial) e o link de verificação.
+- O toast de conquista continua com ✦.
