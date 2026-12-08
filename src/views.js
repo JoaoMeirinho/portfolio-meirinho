@@ -5,6 +5,10 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const pad = (n) => String(n).padStart(2, '0');
 
 // estrela de 4 pontas (marcador do menu): lados côncavos, como um brilho de diamante
+// selos oficiais das conquistas (arte intacta) em src/assets/badges/<id>.<ext>; sem arquivo => estrela
+const badgeFiles = import.meta.glob('./assets/badges/*.{png,webp,svg,jpg}', { eager: true, query: '?url', import: 'default' });
+const badgeUrl = (id) => id && Object.entries(badgeFiles).find(([k]) => k.split('/').pop().replace(/\.\w+$/, '') === id)?.[1];
+
 const STAR = '<svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M12 0.5 C12.9 7.6 16.4 11.1 23.5 12 C16.4 12.9 12.9 16.4 12 23.5 C11.1 16.4 7.6 12.9 0.5 12 C7.6 11.1 11.1 7.6 12 0.5 Z" fill="currentColor"/></svg>';
 
 export function homeView() {
@@ -39,11 +43,21 @@ function orbitLayer(c) {
         <span class="m-value">${esc(c.metric.value)}</span>
         <span class="m-label">${esc(c.metric.label)}</span>
       </div>` : '';
-  const ach = c.achievement ? `
-      <div class="achievement" data-piece data-nosplit>
-        <span class="a-badge" aria-hidden="true">${STAR}</span>
-        <span><small>Conquista desbloqueada</small><strong>${esc(c.achievement.title)}</strong></span>
-      </div>` : '';
+  const a = c.achievement;
+  const src = a && badgeUrl(a.badge);
+  const icon = src
+    ? `<span class="a-medal" aria-hidden="true"><img src="${src}" alt="" width="160" height="160" decoding="async"></span>`
+    : `<span class="a-badge" aria-hidden="true">${STAR}</span>`;
+  const achInner = `
+        ${icon}
+        <span><small>Conquista desbloqueada</small><strong>${esc(a?.title ?? '')}</strong>${a?.verify ? '<em>Verificar credencial ↗</em>' : ''}</span>`;
+  const ach = !a ? '' : a.verify
+    ? `
+      <a class="achievement${src ? ' has-medal' : ''}" href="${esc(a.verify)}" target="_blank" rel="noopener" data-piece data-nosplit>${achInner}
+      </a>`
+    : `
+      <div class="achievement${src ? ' has-medal' : ''}" data-piece data-nosplit>${achInner}
+      </div>`;
   const tags = c.tags.length ? `
       <p class="unlock-head">Skills desbloqueadas</p>
       <ul class="tags">${c.tags.map((t) => `<li data-piece data-nosplit><span aria-hidden="true">✦</span> ${esc(t)}</li>`).join('')}</ul>` : '';

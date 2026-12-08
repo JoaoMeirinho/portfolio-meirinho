@@ -35,7 +35,8 @@ export const chapters = [
     title: 'Órbita dupla',
     lead: 'Duas graduações ao mesmo tempo: teoria de um lado, prática do outro.',
     metric: { value: '2', label: 'graduações em paralelo' },
-    achievement: { title: 'AWS Certified Cloud Practitioner', note: 'Amazon Web Services' },
+    // badge: arquivo em src/assets/badges/ (sem ele, aparece a estrela); verify: link público do Credly (opcional)
+    achievement: { title: 'AWS Certified Cloud Practitioner', note: 'Amazon Web Services', badge: 'aws-ccp', verify: 'https://www.credly.com/badges/47603356-77f5-4fed-a079-cdfeb061836a/public_url' },
     star: [
       {
         s: 'Em 2023 comecei Ciência da Computação na Uniamérica. Em 2025 somei Análise e Desenvolvimento de Sistemas na Fatec Sorocaba.',
