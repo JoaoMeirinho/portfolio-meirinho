@@ -783,3 +783,46 @@ body[data-view='dossier'] .shade {
 .cur.is-hot.is-down .cur-o { transform: scale(1.2); }
 @keyframes cur-spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .cur-arc { animation: none; } }
+
+/* ==========================================================================
+   v1.2: indicador "continue rolando" (src/scrollnav.js)
+   Aparece quando o texto da fase chegou ao fim e a roda continua; a linha enche
+   até a troca. Embaixo = próxima fase, em cima = anterior.
+   ========================================================================== */
+.scroll-cue {
+  position: fixed;
+  z-index: 5;
+  right: calc(90 * var(--u));
+  width: min(560px, 40vw);
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--menu);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s, transform 0.35s;
+  pointer-events: none;
+}
+.scroll-cue[data-dir='prev'] { flex-direction: column-reverse; transform: translateY(-6px); }
+.pager { transition: opacity 0.35s; }
+body.cue-on .pager { opacity: 0; }
+.scroll-cue.is-on { opacity: 1; transform: none; }
+.sc-bar { position: relative; height: 1px; background: var(--line); overflow: hidden; }
+.sc-bar i {
+  position: absolute; inset: 0;
+  background: var(--ember);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.12s linear;
+  box-shadow: 0 0 8px var(--ember);
+}
+body.is-transitioning .scroll-cue { opacity: 0; }
+@media (max-aspect-ratio: 9/10), (max-width: 760px) {
+  .scroll-cue { left: var(--gutter); right: var(--gutter); width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .scroll-cue, .sc-bar i { transition: none; } }

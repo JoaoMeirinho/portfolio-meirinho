@@ -14,6 +14,7 @@ import { attachMenu } from './menu.js';
 import { createAudio } from './audio.js';
 import { attachLogo } from './logo.js';
 import { attachCursor } from './cursor.js';
+import { attachScrollNav } from './scrollnav.js';
 
 const isTouch = matchMedia('(pointer: coarse)').matches;
 const root = document.documentElement;
@@ -108,6 +109,7 @@ let current = null;
 let busy = false;
 let queued = null;
 let detachMenu = null;
+let nav = null;   // navegação por roda/swipe (src/scrollnav.js)
 
 function mount(route) {
   const first = route.name === 'chapter' && visit(chapters[route.index].id);
@@ -184,6 +186,7 @@ async function go(route, { intro = false } = {}) {
 
   document.body.classList.remove('is-transitioning');
   bh.holdQuality(false);
+  nav?.settle();
   el.querySelector('[tabindex="-1"]')?.focus({ preventScroll: true });
   busy = false;
   if (queued) { const q = queued; queued = null; if (q.name !== current.name || q.index !== current.index) go(q); }
@@ -208,28 +211,22 @@ function step(dir) {
   else if (target < chapters.length) location.hash = `#/${chapters[target].id}`;
 }
 
-addEventListener('wheel', (e) => {
-  // permite rolar o conteúdo interno se ele tiver scroll
-  const scroller = e.target.closest?.('.ch-inner');
-  if (scroller && scroller.scrollHeight > scroller.clientHeight + 2) {
-    const atEnd = e.deltaY > 0 ? scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2 : scroller.scrollTop <= 0;
-    if (!atEnd) return;
-  }
-  if (Math.abs(e.deltaY) > 8) step(Math.sign(e.deltaY));
-}, { passive: true });
-
-let touchStart = null;
-addEventListener('touchstart', (e) => { touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now() }; }, { passive: true });
-addEventListener('touchend', (e) => {
-  if (!touchStart) return;
-  const t = e.changedTouches[0];
-  const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
-  const scroller = e.target.closest?.('.ch-inner');
-  const canScroll = scroller && scroller.scrollHeight > scroller.clientHeight + 2;
-  touchStart = null;
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) step(dx < 0 ? 1 : -1); // horizontal sempre navega
-  else if (!canScroll && Math.abs(dy) > 70) step(dy < 0 ? 1 : -1);
-}, { passive: true });
+// v1.2: roda e swipe passam por src/scrollnav.js (conteúdo primeiro, gesto consumido,
+// limiar acumulado com indicador e repouso depois da transição). Ver specs/navegacao/.
+nav = attachScrollNav({
+  scroller: () => view.firstElementChild?.querySelector('.ch-inner, .d-inner') ?? null,
+  kind: () => current?.name ?? '',
+  busy: () => busy,
+  step,
+  target: (dir) => {
+    const r = current;
+    if (!r || r.name === 'dossier') return null;
+    if (r.name === 'home') return dir > 0 ? chapters[0].menu : null;
+    const t = r.index + dir;
+    if (t < 0) return 'menu';
+    return t < chapters.length ? chapters[t].menu : null;
+  },
+});
 
 addEventListener('keydown', (e) => {
   if (!current) return;
