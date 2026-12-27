@@ -6,8 +6,8 @@
 
 export const profile = {
   name: 'João Meirinho',
-  role: 'Desenvolvedor de software · backend',
-  tagline: 'Todo sistema tem um horizonte de eventos. Eu gosto de entender o que acontece depois dele.',
+  role: 'Desenvolvedor de software · backend e dados',
+  tagline: 'Construo sistemas pensando em arquitetura, regras de negócio e resultados.',
   location: 'Sorocaba · SP',
 };
 
@@ -15,7 +15,7 @@ export const chapters = [
   {
     id: 'origem',
     menu: 'Origem',
-    kicker: 'Fase 01 · 2019–2021',
+    kicker: 'Etapa 01 · 2019–2021',
     title: 'Origem',
     lead: 'O primeiro sistema que eu fiz tinha cliente de verdade: uma clínica.',
     metric: { value: 'Nota máxima', label: 'no projeto final do técnico' },
@@ -31,7 +31,7 @@ export const chapters = [
   {
     id: 'orbita',
     menu: 'Órbita dupla',
-    kicker: 'Fase 02 · 2023–2027',
+    kicker: 'Etapa 02 · 2023–2027',
     title: 'Órbita dupla',
     lead: 'Duas graduações ao mesmo tempo: teoria de um lado, prática do outro.',
     metric: { value: '2', label: 'graduações em paralelo' },
@@ -44,12 +44,12 @@ export const chapters = [
         r: 'Ciência da Computação termina em dezembro de 2026; a ADS segue até 2027.',
       },
     ],
-    tags: ['Algoritmos', 'Estruturas de dados', 'Engenharia de software', 'AWS'],
+    tags: ['Algoritmos', 'Fundamentos', 'Engenharia de software', 'AWS'],
   },
   {
     id: 'tv-tem',
     menu: 'TV TEM',
-    kicker: 'Fase 03 · 2025–agora',
+    kicker: 'Etapa 03 · 2025–agora',
     title: 'TV TEM',
     lead: 'Relatórios que levavam 15 minutos agora abrem em segundos.',
     metric: { value: '15 min → 5–7 s', label: 'tempo de carga dos relatórios de um sistema com mais de 20 anos' },
@@ -105,7 +105,7 @@ export const chapters = [
   {
     id: 'semana',
     menu: 'Semana da Tecnologia',
-    kicker: 'Fase 04 · 2025–2026',
+    kicker: 'Etapa 04 · 2025–2026',
     title: 'Semana da Tecnologia',
     lead: 'Do bastidor ao palco: organizei o evento e depois ensinei Docker nele.',
     metric: { value: '2 edições', label: 'organizador em 2025, instrutor em 2026' },
@@ -116,15 +116,15 @@ export const chapters = [
         r: 'Passei de quem organiza a quem ensina: o minicurso levou containers para alunos da própria faculdade.',
       },
     ],
-    tags: ['Docker', 'Ensino', 'Comunidade'],
+    tags: ['Docker', 'Ensino', 'Comunidade', 'Trabalho em equipe'],
   },
   {
     id: 'sinais',
-    menu: 'Sinais',
-    kicker: 'Fase 05 · 2026–agora',
-    title: 'Sinais',
+    menu: 'Iniciação Científica',
+    kicker: 'Etapa 05 · 2026–agora',
+    title: 'Iniciação Científica',
     lead: 'O que o Brasil está dizendo sobre ENEM, Sisu, ProUni e Pé-de-Meia? Estou construindo um sistema para responder.',
-    metric: { value: 'Em andamento', label: 'Iniciação Científica · Fatec Sorocaba' },
+    metric: { value: 'Em andamento', label: 'Fatec Sorocaba' },
     star: [
       {
         s: 'As políticas de educação geram picos de conversa nas redes, mas o volume é grande e ruidoso demais para ler à mão.',
@@ -148,7 +148,7 @@ export const chapters = [
         r: 'O jogo roda no navegador, no celular e no computador, em 4 idiomas, e ficou em 5º lugar entre 25 projetos no Demo Day de Sorocaba.',
       },
     ],
-    tags: ['Godot 4', 'GDScript', 'NASA DONKI', 'Game design'],
+    tags: ['NASA DONKI', 'Game design', 'Resolução de problemas'],
     links: [
       { label: 'Jogar', value: 'mike-on-mars', href: 'https://out-of-space-exception.github.io/mike-on-mars/' },
       { label: 'Pitch', value: 'vídeo de 29 s', href: 'https://youtu.be/a0S8g7tr5jQ' },

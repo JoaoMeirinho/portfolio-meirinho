@@ -35,12 +35,10 @@ attachCursor();
 const gyroBtn = document.getElementById('gyro');
 // o mesmo botão serve de aviso: mostra o estado do sensor e some quando não precisa
 let gyroAction = null, gyroHide = 0;
-// v0.11: giroscópio ligado por padrão, sem botão; só avisos curtos quando algo falha
+// v0.11: giroscópio ligado por padrão, sem botão; só avisa quando falta https
 const gyroMsg = {
   active: ['', 1],
   insecure: ['○ giroscópio precisa de https', 6000],
-  unavailable: ['○ sem sensor de movimento', 4000],
-  denied: ['○ permissão negada', 4000],
 };
 gyroBtn.addEventListener('click', async () => { if (gyroAction) { const a = gyroAction; gyroAction = null; await a(); } });
 const tilt = createMotion({
@@ -57,8 +55,8 @@ const tilt = createMotion({
 const hint = document.getElementById('hint');
 const hints = {
   home: isTouch ? 'incline · deslize' : 'mova o mouse · role ou use ↑ ↓ enter',
-  chapter: isTouch ? 'deslize ↔ fases' : 'role ou ← → troca de fase · ↓ aproxima',
-  plain: isTouch ? 'deslize ↔ fases' : 'role ou ← → troca de fase',
+  chapter: isTouch ? 'deslize ↔ etapas' : 'role ou ← → troca de etapa · ↓ ver mais',
+  plain: isTouch ? 'deslize ↔ etapas' : 'role ou ← → troca de etapa',
   dossier: isTouch ? 'role para ler' : 'role para ler · esc volta',
 };
 const setHint = (name) => { hint.textContent = hints[name] ?? ''; };

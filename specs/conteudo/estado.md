@@ -54,3 +54,9 @@ Confirmado pelo João: **Mike on Mars** é o único repo que entra por enquanto.
 ## Suposições
 - Projetos da TV TEM: confidenciais. Só métricas que o João liberar, sem nomes de sistemas internos até ele confirmar.
 - Repos privados não foram lidos.
+
+## v1.3 (24/12/2026)
+- Aplicados os comentários do João na seção "Textos gerais" do documento de revisão; textos de cada etapa ainda sem revisão.
+- "Fase" virou "etapa" em todo texto visível (código e specs antigos ainda dizem "fase").
+- Frase da home é profissional, escolhida pelo João em 27/12 (`profile.tagline`); `profile.taglineBy` é opcional e está sem uso.
+- 27/12: a etapa "Sinais" passou a se chamar "Iniciação Científica" (o id e a rota continuam `sinais`).

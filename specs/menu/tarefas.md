@@ -10,3 +10,4 @@
 - [x] Layout mobile (menu embaixo, buraco no meio)
 - [ ] Som opcional de "seleção" (desligado por padrão)
 - [ ] Item "Sobre"/resumo geral? (decidir com o João)
+- [x] v1.3: "Selecione a etapa" e frase da home com autor

@@ -10,6 +10,13 @@ const inlineLoader = () => ({
     `<script>${readFileSync(new URL('./src/loader-inline.js', import.meta.url), 'utf8')}</script>`),
 });
 
+// a versão vive só no package.json; vai para <meta name="version"> (não aparece na tela)
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+const appVersion = () => ({
+  name: 'app-version',
+  transformIndexHtml: (html) => html.replace('%APP_VERSION%', version),
+});
+
 // base './' + roteamento por hash => funciona no GitHub Pages em qualquer subcaminho
 // `npm run build:single` gera um único index.html (usado para a preview publicada)
 //
@@ -21,6 +28,7 @@ export default defineConfig(({ command, mode }) => ({
   base: './',
   plugins: [
     inlineLoader(),
+    appVersion(),
     ...(command === 'serve' && mode !== 'http' ? [basicSsl({ name: 'portfolio-meirinho' })] : []),
     ...(mode === 'single' ? [viteSingleFile()] : []),
   ],

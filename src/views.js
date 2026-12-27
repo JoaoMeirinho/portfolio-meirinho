@@ -27,10 +27,10 @@ export function homeView() {
       <div class="home-id">
         <p class="eyebrow">${esc(profile.role)}</p>
         <h1 id="home-title" class="home-name" tabindex="-1">${esc(profile.name)}</h1>
-        <p class="home-tag">${esc(profile.tagline)}</p>
+        <p class="home-tag">${esc(profile.tagline)}${profile.taglineBy ? `<cite class="home-cite">${esc(profile.taglineBy)}</cite>` : ''}</p>
       </div>
-      <nav class="menu" aria-label="Fases">
-        <p class="menu-head"><span>Selecione a fase</span><span class="menu-progress">${n ? `${n}/${explorable.length} exploradas` : ''}</span></p>
+      <nav class="menu" aria-label="Etapas">
+        <p class="menu-head"><span>Selecione a etapa</span><span class="menu-progress">${n ? `${n}/${explorable.length} exploradas` : ''}</span></p>
         <ol>${items}</ol>
       </nav>
     </section>`;
@@ -78,12 +78,12 @@ function diskLayer(c) {
   const deeper = c.dossier ? `
         <a class="horizon" href="#/${c.id}/dossie">
           <span class="h-ring" aria-hidden="true" data-piece data-nosplit></span>
-          <span><small>Além do horizonte</small>Atravessar: dossiê completo</span>
+          <span><small>Além do horizonte</small>Descrição completa</span>
         </a>` : '';
   return `
       <button class="zoom" type="button" aria-expanded="false" aria-controls="disk-${c.id}">
         <span class="z-icon" aria-hidden="true" data-nosplit>◎</span>
-        <span class="z-open">Aproximar do disco</span><span class="z-close">Voltar à órbita</span>
+        <span class="z-open">Ver mais</span><span class="z-close">Retornar à órbita</span>
         <span class="z-key" aria-hidden="true" data-nosplit>↓</span>
       </button>
       <div class="disk" id="disk-${c.id}" hidden>
@@ -114,7 +114,7 @@ function skillTree() {
       <div class="tree">
         <p class="unlock-head">Árvore de skills <span class="tree-count">${got}/${skills.length}</span></p>
         <ol class="tree-rows">${rows}</ol>
-        ${got < skills.length ? '<p class="tree-hint">Explore as fases para desbloquear o resto.</p>' : '<p class="tree-hint">Tudo desbloqueado. Obrigado pela visita.</p>'}
+        ${got < skills.length ? '<p class="tree-hint">Explore as etapas para desbloquear o resto.</p>' : '<p class="tree-hint">Tudo desbloqueado. Obrigado pela visita.</p>'}
       </div>`;
 }
 
@@ -134,7 +134,7 @@ export function chapterView(index) {
         ${linksBlock(c.links)}
         ${c.skillTree ? skillTree() : ''}
       </div>
-      <nav class="pager" aria-label="Navegação entre fases">
+      <nav class="pager" aria-label="Navegação entre etapas">
         ${prev ? `<a href="#/${prev.id}" class="pg-prev" aria-label="Anterior: ${esc(prev.menu)}">◂ <span class="pg-label">${esc(prev.menu)}</span></a>` : '<a href="#/" class="pg-prev">◂ <span class="pg-label">Menu</span></a>'}
         <span class="pg-count">${pad(index + 1)} / ${pad(chapters.length)}</span>
         ${next ? `<a href="#/${next.id}" class="pg-next" aria-label="Próxima: ${esc(next.menu)}"><span class="pg-label">${esc(next.menu)}</span> ▸</a>` : '<span></span>'}
