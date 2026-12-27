@@ -152,7 +152,6 @@ body.is-transitioning .app { pointer-events: none; }
   background: rgba(8, 7, 10, 0.5);
   backdrop-filter: blur(6px);
 }
-.build { opacity: 0.6; }
 
 #view { position: relative; min-height: 0; }
 .view { position: absolute; inset: 0; }
@@ -192,6 +191,9 @@ body.is-transitioning .app { pointer-events: none; }
   line-height: 1.5;
   color: var(--ink-3);
 }
+
+.home-cite { display: block; margin-top: 6px; font-style: normal; font-size: 0.85em; }
+.home-cite::before { content: '— '; }
 
 .menu {
   position: absolute;
@@ -657,12 +659,12 @@ body[data-view='dossier'] .shade {
   :root { --gutter: 18px; }
   .hud { padding: 16px var(--gutter); }
   .hud-coords { display: none; }
-  .build { display: none; }
   .hint { font-size: 10px; }
 
   .home-id { right: var(--gutter); max-width: none; min-width: 0; text-align: left; }
   .home-name { font-size: clamp(26px, 8vw, 40px); }
-  .home-tag { font-size: 13px; }
+  .home-id .eyebrow { letter-spacing: 0.08em; }
+  .home-tag { max-width: none; font-size: 13px; color: var(--ink-2); text-shadow: 0 0 8px var(--void), 0 0 3px var(--void); }
 
   .menu { left: var(--gutter); right: var(--gutter); bottom: 4px; }
   .menu-item { font-size: clamp(18px, 5vw, 22px); padding: 3px 0; }

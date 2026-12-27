@@ -32,3 +32,6 @@ Suposições a validar com o João:
 - CSS `.a-medal`: disco claro de 64 px, brilho âmbar que "respira" (desligado em reduced-motion).
 - Link de verificação e arte oficial (`src/assets/badges/aws-ccp.png`, 510 px, do Credly) no lugar.
 - O toast de conquista continua com ✦.
+
+## v1.3 (24/12/2026)
+- Botão do disco: "Ver mais" / "Retornar à órbita". Link do dossiê: "Além do horizonte: Descrição completa".

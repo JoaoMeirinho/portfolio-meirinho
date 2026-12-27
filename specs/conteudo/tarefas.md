@@ -27,6 +27,9 @@
 - [ ] Árvore de skills e missões secundárias
 - [x] Atualizar `src/content.js` e o schema (v0.9: `star`, `metric`, `achievement`, `dossier`)
 - [ ] Ajustar textos conforme a revisão do João no site
+  - [x] v1.3: textos gerais (carregamento, home, dicas, navegação)
+  - [x] Frase da home: João escolher a frase profissional (sem citação)
+  - [ ] Textos das etapas (Origem em diante)
 
 ## Etapa 4: revisão e publicação
 - [ ] Revisão do João por PR

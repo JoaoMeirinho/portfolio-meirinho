@@ -35,3 +35,15 @@
 
 ## Descartado
 - Lista de logos de tecnologias soltas. Substituída pela árvore de skills ligada às fases.
+
+## Frase da home (24/12/2026, decidida em 27/12/2026)
+- João pediu algo menos genérico, de preferência citação real. Em teste: S. Chandrasekhar, prólogo de *The Mathematical Theory of Black Holes* ("The black holes of nature are the most perfect macroscopic objects there are in the universe"), tradução nossa.
+- Alternativa: Stephen Hawking, Royal Institution, 07/01/2016 ("black holes ain't as black as they are painted").
+- Anterior: "Todo sistema tem um horizonte de eventos. Eu gosto de entender o que acontece depois dele."
+- 27/12: João descartou as citações e pediu uma frase profissional, que diga quem ele é e o que faz. Em teste: "Construo sistemas web em Laravel, otimizo bancos de dados e pesquiso IA aplicada à linguagem."
+- 27/12, decisão final do João: "Construo sistemas pensando em arquitetura, regras de negócio e resultados."
+
+## Skills por etapa (27/12/2026, decisão do João)
+- Órbita dupla: "Fundamentos" no lugar de "Estruturas de dados".
+- Semana da Tecnologia: entra "Trabalho em equipe".
+- Mike on Mars: saem "Godot 4" e "GDScript", entra "Resolução de problemas".
