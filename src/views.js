@@ -91,6 +91,24 @@ function diskLayer(c) {
       </div>`;
 }
 
+// v1.5: player do pitch (src/player.js troca a capa pelo iframe no clique)
+function pitchBlock(v) {
+  if (!v) return '';
+  return `
+      <figure class="pitch" data-piece data-nosplit data-video="${esc(v.id)}" data-title="${esc(v.title)}">
+        <div class="pt-frame">
+          <span class="pt-ring" aria-hidden="true"></span>
+          <div class="pt-screen">
+            <button class="pt-play" type="button" aria-label="Assistir: ${esc(v.title)}">
+              <img class="pt-poster" src="https://i.ytimg.com/vi/${esc(v.id)}/maxresdefault.jpg" alt="" decoding="async" />
+              <span class="pt-hole" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8 18 12l-9.5 6.2Z" fill="currentColor"/></svg></span>
+            </button>
+          </div>
+        </div>
+        <figcaption><span>${esc(v.label)}</span><a href="${v.href}" target="_blank" rel="noopener">Abrir no YouTube ↗</a></figcaption>
+      </figure>`;
+}
+
 function linksBlock(links) {
   if (!links) return '';
   return `<ul class="links">${links.map((l) => `
@@ -129,9 +147,10 @@ export function chapterView(index) {
         <p class="kicker">${esc(c.kicker)}</p>
         <h2 id="ch-title" class="ch-title" tabindex="-1">${esc(c.title)}</h2>
         <p class="lead">${esc(c.lead)}</p>
+        ${pitchBlock(c.video)}
         ${orbitLayer(c)}
         ${diskLayer(c)}
-        ${linksBlock(c.links)}
+        ${linksBlock(c.links?.filter((l) => l.href !== c.video?.href))}
         ${c.skillTree ? skillTree() : ''}
       </div>
       <nav class="pager" aria-label="Navegação entre etapas">

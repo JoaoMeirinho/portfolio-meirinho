@@ -148,6 +148,7 @@ export const chapters = [
         r: 'O jogo roda no navegador, no celular e no computador, em 4 idiomas, e ficou em 5º lugar entre 25 projetos no Demo Day de Sorocaba.',
       },
     ],
+    video: { id: 'a0S8g7tr5jQ', title: 'Pitch do Mike on Mars', label: 'Pitch · 29 s', href: 'https://youtu.be/a0S8g7tr5jQ' },
     tags: ['NASA DONKI', 'Game design', 'Resolução de problemas'],
     links: [
       { label: 'Jogar', value: 'mike-on-mars', href: 'https://out-of-space-exception.github.io/mike-on-mars/' },

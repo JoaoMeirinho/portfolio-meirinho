@@ -40,3 +40,8 @@ Suposições a validar com o João:
 - Etapas 1, 3, 5 e 7: texto à direita, buraco à esquerda. Etapas 2, 4 e 6: o inverso. O dossiê segue o lado da etapa.
 - `textSide` e `layoutFor` em `src/main.js` (`body[data-side]`) e o bloco "lados alternados" no fim de `src/style.css`.
 - Celular sem mudança.
+
+## v1.5 (01/01/2027): player do pitch
+- `video` em `src/content.js` faz `chapterView` montar o player (`pitchBlock`). `src/player.js` troca a capa pelo iframe do YouTube (nocookie) no clique e volta para a capa no fim.
+- O som ambiente silencia enquanto o vídeo toca (`audio.duck`). Sair da etapa para o vídeo.
+- O link do pitch sai da lista da etapa, mas continua no dossiê.
