@@ -45,3 +45,6 @@ Suposições a validar com o João:
 - `video` em `src/content.js` faz `chapterView` montar o player (`pitchBlock`). `src/player.js` troca a capa pelo iframe do YouTube (nocookie) no clique e volta para a capa no fim.
 - O som ambiente silencia enquanto o vídeo toca (`audio.duck`). Sair da etapa para o vídeo.
 - O link do pitch sai da lista da etapa, mas continua no dossiê.
+
+## v1.6 (01/01/2027): card do dossiê
+- `.horizon` tem um entalhe redondo na borda esquerda, onde o buraco se encaixa, ondas fracas no fundo e borda do cobre ao violeta. Vale também para "Voltar à órbita", no fim do dossiê.
