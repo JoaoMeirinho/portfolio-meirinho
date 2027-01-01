@@ -78,7 +78,14 @@ const VIEWS = {
 };
 const viewFor = (route) => (route?.index >= 0 && VIEWS[chapters[route.index].id]) || HOME_VIEW;
 
-function layoutFor(name) {
+// v1.4: no desktop as etapas alternam os lados: texto à direita, depois à esquerda, e o
+// buraco sempre do lado oposto. Mesma condição do CSS (bloco "lados alternados").
+const wide = matchMedia('(min-aspect-ratio: 901/1000) and (min-width: 760.02px)');
+const textSide = (route) => (route?.index >= 0 && route.index % 2 === 1 ? 'left' : 'right');
+
+function layoutFor(route) {
+  const { name } = route;
+  const side = wide.matches && textSide(route) === 'left' ? 1 : -1;   // lado do buraco
   const w = innerWidth, h = innerHeight, aspect = w / h;
   const portrait = aspect < 0.9;
   if (portrait) {
@@ -88,10 +95,10 @@ function layoutFor(name) {
         ? { offX: 0.0, offY: 0.5, zoom: 1.2, titleAlpha: 0, titleW: 17, titleY: 0 }
         : { offX: 0.08, offY: 0.36, zoom: 0.6, titleAlpha: 0, titleW: 17, titleY: 0 };
   }
-  if (name === 'dossier') return { offX: -aspect * 0.34, offY: 0.0, zoom: 2.1, titleAlpha: 0, titleW: 40, titleY: 0 };
+  if (name === 'dossier') return { offX: side * aspect * 0.34, offY: 0.0, zoom: 2.1, titleAlpha: 0, titleW: 40, titleY: 0 };
   return name === 'home'
     ? { offX: aspect * 0.2, offY: 0.02, zoom: 1.35, titleAlpha: 0, titleW: 40, titleY: 0 }
-    : { offX: -aspect * 0.3, offY: 0.0, zoom: 1.15, titleAlpha: 0, titleW: 40, titleY: 0 };
+    : { offX: side * aspect * 0.3, offY: 0.0, zoom: 1.15, titleAlpha: 0, titleW: 40, titleY: 0 };
 }
 
 // ---------- roteamento ----------
@@ -115,6 +122,7 @@ function mount(route) {
   const el = view.firstElementChild;
   splitText(el);
   document.body.dataset.view = route.name;
+  document.body.dataset.side = textSide(route);
   setHint(route.name);
   document.title = route.name === 'home' ? 'João Meirinho · Portfólio' : `${chapters[route.index].title} · João Meirinho`;
   if (route.name === 'chapter') { attachDisk(el); if (!diskToggle) setHint('plain'); }
@@ -142,7 +150,7 @@ function attachDisk(el) {
     btn.setAttribute('aria-expanded', String(open));
     el.classList.toggle('is-disk', open);
     audio.tick?.();
-    bh.target.zoom = layoutFor('chapter').zoom * (open ? 1.18 : 1);   // câmera se aproxima do disco
+    bh.target.zoom = layoutFor(current).zoom * (open ? 1.18 : 1);   // câmera se aproxima do disco
     if (open) {
       disk.hidden = false;
       const cards = disk.querySelectorAll('.star-card, .horizon');
@@ -174,7 +182,7 @@ async function go(route, { intro = false } = {}) {
     flash(fx, bh.center());
   }
 
-  const lay = { ...layoutFor(route.name), ...viewFor(route) };
+  const lay = { ...layoutFor(route), ...viewFor(route) };
   Object.assign(bh.target, lay);
   const el = mount(route);
   current = route;
@@ -191,7 +199,7 @@ async function go(route, { intro = false } = {}) {
 }
 
 addEventListener('hashchange', () => go(parseRoute()));
-addEventListener('resize', () => { if (current) Object.assign(bh.target, layoutFor(current.name)); });
+addEventListener('resize', () => { if (current) Object.assign(bh.target, layoutFor(current)); });
 
 // ---------- navegação por roda / swipe / teclado (um "tique" = uma fase) ----------
 let lastStep = 0;
@@ -278,7 +286,7 @@ function loop(now) {
 
 // estado inicial: buraco "formando" (warp alto) e conteúdo saindo dele
 // e a câmera começa mais longe e se aproxima (abertura de cinema)
-const firstLayout = { ...layoutFor(parseRoute().name), ...viewFor(parseRoute()) };
+const firstLayout = { ...layoutFor(parseRoute()), ...viewFor(parseRoute()) };
 Object.assign(bh.state, firstLayout, { warp: 1, zoom: firstLayout.zoom * 0.55 });
 Object.assign(bh.target, bh.state);   // nada se mexe atrás da tela de carregamento
 requestAnimationFrame(loop);

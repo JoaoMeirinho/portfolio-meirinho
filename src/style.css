@@ -828,3 +828,35 @@ body.is-transitioning .scroll-cue { opacity: 0; }
   .scroll-cue { left: var(--gutter); right: var(--gutter); width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .scroll-cue, .sc-bar i { transition: none; } }
+
+/* ==========================================================================
+   v1.4: lados alternados (só desktop). Etapas pares: texto à esquerda, buraco à direita.
+   Mesma condição de `wide` em src/main.js. A folga (--bleed) troca de lado junto, porque
+   as letras andam em direção ao buraco.
+   ========================================================================== */
+@media (min-aspect-ratio: 901/1000) and (min-width: 760.02px) {
+  body[data-side='left'] .ch-inner {
+    --edge: 20px;
+    left: calc(var(--gutter) - var(--edge));
+    right: auto;
+    width: calc(min(560px, 40vw) + var(--bleed) + var(--edge));
+    padding-left: var(--edge);
+    padding-right: var(--bleed);
+  }
+  body[data-side='left'] .d-inner {
+    top: 34px;   /* abaixo do "Voltar à órbita" */
+    width: calc(min(680px, 50vw) + var(--bleed) + var(--edge));
+  }
+  body[data-side='left'] .pager,
+  body[data-side='left'] .scroll-cue { left: var(--gutter); right: auto; }
+  body[data-side='left'][data-view='chapter'] .shade {
+    background:
+      linear-gradient(270deg, rgba(8, 7, 10, 0) 30%, rgba(8, 7, 10, 0.72) 62%, rgba(8, 7, 10, 0.85) 100%),
+      linear-gradient(180deg, rgba(8, 7, 10, 0.6) 0%, rgba(8, 7, 10, 0) 22%, rgba(8, 7, 10, 0) 75%, rgba(8, 7, 10, 0.7) 100%);
+  }
+  body[data-side='left'][data-view='dossier'] .shade {
+    background:
+      linear-gradient(270deg, rgba(8, 7, 10, 0.2) 0%, rgba(8, 7, 10, 0.8) 40%, rgba(8, 7, 10, 0.92) 100%),
+      linear-gradient(180deg, rgba(8, 7, 10, 0.6) 0%, rgba(8, 7, 10, 0) 18%, rgba(8, 7, 10, 0) 80%, rgba(8, 7, 10, 0.7) 100%);
+  }
+}
