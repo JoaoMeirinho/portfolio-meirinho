@@ -25,3 +25,4 @@
 - [x] v0.10.2: a caixa de rolagem (`.ch-inner`, `overflow: auto`) cortava as letras que andam para o
       buraco rente ao texto, desenhando uma linha invisível na troca e com o parallax; ganhou folga
       (`--bleed`: 240 px à esquerda no desktop, 40 px dos lados + 70 px em cima no celular)
+- [x] v1.6.1: tracinhos do menu não piscam mais ao entrar ou sair do menu; ícones terminam no próprio estado do CSS
