@@ -11,6 +11,7 @@ import { chapters } from './content.js';
 import { homeView, chapterView, dossierView } from './views.js';
 import { visit, toast } from './progress.js';
 import { attachMenu } from './menu.js';
+import { attachPitch, stopPitch } from './player.js';
 import { createAudio } from './audio.js';
 import { attachLogo } from './logo.js';
 import { attachCursor } from './cursor.js';
@@ -133,6 +134,7 @@ function mount(route) {
       if (c.achievement) setTimeout(() => toast('Conquista desbloqueada', c.achievement.title), 900);
     }, 1400);
   }
+  attachPitch(el, audio);
   detachMenu?.();
   detachMenu = route.name === 'home' ? attachMenu(el, bh, audio) : null;
   return el;
@@ -177,6 +179,7 @@ async function go(route, { intro = false } = {}) {
   if (!intro && view.firstElementChild) {
     bh.target.warp = 1;
     bh.target.zoom *= 1.3;        // câmera "cai" em direção ao buraco
+    stopPitch();
     audio.transition();
     await crumble(view.firstElementChild, bh.center(), dust);
     flash(fx, bh.center());

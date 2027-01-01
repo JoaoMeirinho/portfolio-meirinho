@@ -36,4 +36,6 @@ export function attachCursor() {
   const hide = () => { root.classList.remove('is-on'); seen = false; };
   document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) hide(); });
   addEventListener('blur', hide);
+  // dentro de um iframe (player do pitch) a página não recebe o movimento: fica o cursor do sistema
+  document.addEventListener('mouseover', (e) => { if (e.target.tagName === 'IFRAME') hide(); });
 }

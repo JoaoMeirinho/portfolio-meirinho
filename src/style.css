@@ -860,3 +860,100 @@ body.is-transitioning .scroll-cue { opacity: 0; }
       linear-gradient(180deg, rgba(8, 7, 10, 0.6) 0%, rgba(8, 7, 10, 0) 18%, rgba(8, 7, 10, 0) 80%, rgba(8, 7, 10, 0.7) 100%);
   }
 }
+
+/* ==========================================================================
+   v1.5: player do pitch (src/player.js). A moldura repete o buraco negro: um arco de
+   disco gira na borda, há uma faixa de vazio e depois o anel de fótons, fino.
+   O brilho é mais forte de um lado só, como no disco (Doppler).
+   ========================================================================== */
+.pitch { margin-top: 22px; max-width: calc(35vh * 16 / 9); scroll-margin-block: 28px; }
+/* caixa mais alta nesta etapa, para o vídeo caber inteiro sem rolar */
+.ch-inner:has(.pitch) { max-height: calc(100% - 64px); }
+body[data-side='left'] .ch-inner:has(.pitch) { --edge: 36px; }   /* folga para o brilho da moldura */
+.pt-frame {
+  position: relative;
+  padding: 5px;
+  border-radius: 15px;
+  box-shadow: -7px 2px 20px -7px rgba(233, 196, 160, 0.5), 7px -2px 20px -10px rgba(185, 167, 255, 0.35);
+  transition: box-shadow 0.8s var(--ease-out);
+}
+/* arco: um quadrado com gradiente cônico girando, recortado na espessura da borda */
+.pt-ring { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: rgba(233, 196, 160, 0.22); }
+.pt-ring::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 130%;
+  aspect-ratio: 1;
+  margin: -65% 0 0 -65%;
+  background: conic-gradient(from 0deg, transparent 0 22%, rgba(199, 154, 118, 0.45) 45%, var(--ember) 72%, #fff4e4 80%, var(--ember) 86%, transparent 97%);
+  animation: pt-spin 14s linear infinite;
+}
+.pt-ring::after { content: ''; position: absolute; inset: 2px; border-radius: 13px; background: var(--void); }
+@keyframes pt-spin { to { transform: rotate(1turn); } }
+.pt-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: radial-gradient(120% 120% at 20% 20%, #2a1a12 0%, var(--void) 60%);
+  box-shadow: 0 0 0 1px rgba(233, 196, 160, 0.4);
+}
+.pt-play { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; border-radius: inherit; }
+.pt-play[hidden] { display: none; }
+.pt-play:focus-visible { outline-offset: -6px; }
+.pt-poster {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover;
+  filter: brightness(0.82) saturate(0.9);
+  transition: transform 1.4s var(--ease-out), filter 0.8s;
+}
+.pt-play::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(70% 80% at 50% 50%, rgba(8, 7, 10, 0.1) 0%, rgba(8, 7, 10, 0.62) 100%);
+  transition: opacity 0.8s;
+}
+/* botão: um buraco negro pequeno, com o disco cruzando na diagonal como na home */
+.pt-hole {
+  position: relative; z-index: 1;
+  width: 62px; height: 62px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: #000;
+  color: #fff4e4;
+  box-shadow: 0 0 0 1.5px var(--ember), 0 0 26px 6px rgba(233, 196, 160, 0.45), inset 0 0 8px rgba(255, 255, 255, 0.1);
+  transition: transform 0.7s var(--ease-out), box-shadow 0.7s;
+}
+.pt-hole::before {
+  content: '';
+  position: absolute; z-index: -1;
+  left: -62%; right: -62%; top: 50%; height: 16px; margin-top: -8px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff4e4 0%, rgba(233, 196, 160, 0.85) 45%, rgba(199, 154, 118, 0.3) 72%, transparent 100%);
+  transform: rotate(-13deg);
+  filter: blur(1.5px);
+  transition: transform 0.9s var(--ease-out);
+}
+.pt-hole svg { position: relative; width: 26px; height: 26px; }
+.pt-play:hover .pt-poster, .pt-play:focus-visible .pt-poster { transform: scale(1.035); filter: none; }
+.pt-play:hover::after { opacity: 0.65; }
+.pt-play:hover .pt-hole { transform: scale(1.1); box-shadow: 0 0 0 1.5px #fff4e4, 0 0 40px 12px rgba(233, 196, 160, 0.5), inset 0 0 8px rgba(255, 255, 255, 0.1); }
+.pt-play:hover .pt-hole::before { transform: rotate(-13deg) scaleX(1.18); }
+.pt-video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.pitch:hover .pt-frame, .pitch.is-playing .pt-frame { box-shadow: -8px 2px 28px -5px rgba(233, 196, 160, 0.65), 8px -2px 28px -8px rgba(185, 167, 255, 0.45); }
+.pitch figcaption {
+  display: flex; justify-content: space-between; gap: 16px;
+  margin-top: 12px;
+  font-family: var(--menu); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--ink-3);
+}
+.pitch figcaption a { transition: color 0.3s; }
+.pitch figcaption a:hover { color: var(--ember); }
+@media (max-aspect-ratio: 9/10), (max-width: 760px) {
+  .pitch { max-width: none; margin-top: 20px; }
+  .ch-inner:has(.pitch) { max-height: none; }
+  .pitch figcaption { font-size: 11px; letter-spacing: 0.1em; }
+}
+@media (prefers-reduced-motion: reduce) { .pt-ring::before { animation: none; transform: rotate(200deg); } .pt-poster, .pt-hole { transition: none; } }

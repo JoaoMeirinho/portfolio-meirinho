@@ -8,7 +8,7 @@
 const KEY = 'pm-som';
 
 export function createAudio(button) {
-  let ctx = null, master = null, droneBus = null, on = false;
+  let ctx = null, master = null, droneBus = null, on = false, ducked = false;
   const short = matchMedia('(max-width: 760px)').matches;
 
   const save = (v) => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* sem storage */ } };
@@ -94,8 +94,9 @@ export function createAudio(button) {
     if (v) ctx.resume();
     const now = ctx.currentTime;
     master.gain.cancelScheduledValues(now);
-    master.gain.setTargetAtTime(v ? 0.55 : 0, now, v ? 1.2 : 0.25);
+    master.gain.setTargetAtTime(level(), now, v ? 1.2 : 0.25);
   }
+  const level = () => (on ? (ducked ? 0 : 0.55) : 0);
 
   button.hidden = false;
   button.addEventListener('click', () => setOn(!on));
@@ -110,6 +111,14 @@ export function createAudio(button) {
   }
 
   return {
+    /** silencia o ambiente enquanto um vídeo toca */
+    duck(v) {
+      if (ducked === v) return;
+      ducked = v;
+      if (!ctx) return;
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setTargetAtTime(level(), ctx.currentTime, 0.4);
+    },
     /** whoosh de queda + baque grave no meio */
     transition() {
       if (!on || !ctx) return;

@@ -15,3 +15,4 @@
 - [x] v1.3: rótulos novos do disco e do dossiê; "etapa" no lugar de "fase"
 - [x] v1.3: skills por etapa ajustadas pelo João; legenda da Iniciação Científica só com "Fatec Sorocaba"
 - [x] v1.4: no desktop as etapas alternam os lados (pedido do João, aprovado em 01/01/2027)
+- [x] v1.5: player do pitch em Mike on Mars (aprovado pelo João em 01/01/2027)
