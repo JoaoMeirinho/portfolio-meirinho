@@ -44,6 +44,14 @@ function rectOf(el) {
 // peça grande = bloco corroído pela máscara; o resto (letras, ícones) se desfaz no lugar
 const isBlock = (el, r) => !el.classList.contains('ch') && (r.w * r.h > 2400 || r.w > 120);
 
+// v1.6.1: estado de repouso da peça no CSS. Ícones que só aparecem no hover (o tracinho do
+// menu) têm opacidade 0 e ficam fora da animação; os outros terminam no próprio valor, sem salto.
+function restOf(el) {
+  if (el.classList.contains('ch')) return { o: 1, t: '' };
+  const cs = getComputedStyle(el);
+  return { o: Number(cs.opacity), t: cs.transform === 'none' ? '' : ` ${cs.transform}` };
+}
+
 // Máscara de erosão: gradiente apontando para longe do buraco, 3× maior que o bloco.
 // A janela visível (o bloco) desliza do lado de longe para o lado do buraco:
 //  - ao desfazer: transparente perto do buraco → a borda invade a partir dali;
@@ -72,6 +80,8 @@ export function crumble(root, center, dust) {
   els.forEach((el, i) => {
     const r = rectOf(el);
     if (r.w === 0 && r.h === 0) return;
+    const { o, t } = restOf(el);
+    if (o === 0) return;
     const dx = center.x - r.x, dy = center.y - r.y;
     const d = Math.hypot(dx, dy) + 1;
     const ux = dx / d, uy = dy / d;
@@ -91,10 +101,10 @@ export function crumble(root, center, dust) {
     const rot = SPIN * (8 + 30 * n) * (i % 3 ? 1 : -0.6);
     const dur = 760 + n * 380;
     const kf = [
-      { transform: 'translate(0,0) rotate(0) scale(1)', opacity: 1 },
-      { transform: `translate(${tx * 0.18}px, ${ty * 0.18 + lift}px) rotate(${rot * 0.2}deg) scale(1.02)`, opacity: 0.95, offset: 0.22 },
-      { transform: `translate(${tx * 0.7}px, ${ty * 0.7 + lift}px) rotate(${rot * 0.7}deg) scale(0.78)`, opacity: 0.35, offset: 0.68 },
-      { transform: `translate(${tx}px, ${ty + lift}px) rotate(${rot}deg) scale(0.6)`, opacity: 0 },
+      { transform: `translate(0,0) rotate(0) scale(1)${t}`, opacity: o },
+      { transform: `translate(${tx * 0.18}px, ${ty * 0.18 + lift}px) rotate(${rot * 0.2}deg) scale(1.02)${t}`, opacity: 0.95 * o, offset: 0.22 },
+      { transform: `translate(${tx * 0.7}px, ${ty * 0.7 + lift}px) rotate(${rot * 0.7}deg) scale(0.78)${t}`, opacity: 0.35 * o, offset: 0.68 },
+      { transform: `translate(${tx}px, ${ty + lift}px) rotate(${rot}deg) scale(0.6)${t}`, opacity: 0 },
     ];
     anims.push(el.animate(kf, { duration: dur, delay, easing: 'cubic-bezier(.45,.05,.8,.5)', fill: 'forwards' }));
     if (dust && i % dustEvery === 0) {
@@ -221,6 +231,8 @@ export function rebuild(root, center, dust) {
   els.forEach((el, i) => {
     const r = rectOf(el);
     if (r.w === 0 && r.h === 0) return;
+    const { o, t } = restOf(el);
+    if (o === 0) return;
     const dx = center.x - r.x, dy = center.y - r.y;
     const d = Math.hypot(dx, dy) + 1;
     const ux = dx / d, uy = dy / d;
@@ -237,9 +249,9 @@ export function rebuild(root, center, dust) {
     const rot = -SPIN * (6 + 22 * n);
     const dur = 900 + n * 420;
     const kf = [
-      { transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(1.25)`, opacity: 0 },
-      { transform: `translate(${tx * 0.35}px, ${ty * 0.35}px) rotate(${rot * 0.3}deg) scale(1.06)`, opacity: 0.7, offset: 0.5 },
-      { transform: 'translate(0,0) rotate(0) scale(1)', opacity: 1 },
+      { transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(1.25)${t}`, opacity: 0 },
+      { transform: `translate(${tx * 0.35}px, ${ty * 0.35}px) rotate(${rot * 0.3}deg) scale(1.06)${t}`, opacity: 0.7 * o, offset: 0.5 },
+      { transform: `translate(0,0) rotate(0) scale(1)${t}`, opacity: o },
     ];
     anims.push(el.animate(kf, { duration: dur, delay, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
     if (dust && i % dustEvery === 0) dust.gather(r.x, r.y, center, dur * 0.6, delay - 120);
