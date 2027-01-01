@@ -35,3 +35,8 @@ Suposições a validar com o João:
 
 ## v1.3 (24/12/2026)
 - Botão do disco: "Ver mais" / "Retornar à órbita". Link do dossiê: "Além do horizonte: Descrição completa".
+
+## v1.4 (01/01/2027): lados alternados no desktop
+- Etapas 1, 3, 5 e 7: texto à direita, buraco à esquerda. Etapas 2, 4 e 6: o inverso. O dossiê segue o lado da etapa.
+- `textSide` e `layoutFor` em `src/main.js` (`body[data-side]`) e o bloco "lados alternados" no fim de `src/style.css`.
+- Celular sem mudança.
