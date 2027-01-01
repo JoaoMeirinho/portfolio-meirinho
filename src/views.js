@@ -77,8 +77,9 @@ function diskLayer(c) {
         </div>`).join('');
   const deeper = c.dossier ? `
         <a class="horizon" href="#/${c.id}/dossie">
-          <span class="h-ring" aria-hidden="true" data-piece data-nosplit></span>
+          <span class="h-arc" aria-hidden="true" data-piece data-nosplit></span><span class="h-ring" aria-hidden="true" data-piece data-nosplit></span>
           <span><small>Além do horizonte</small>Descrição completa</span>
+          <span class="h-go" aria-hidden="true" data-piece data-nosplit>→</span>
         </a>` : '';
   return `
       <button class="zoom" type="button" aria-expanded="false" aria-controls="disk-${c.id}">
@@ -193,7 +194,7 @@ export function dossierView(index) {
         ${c.metric ? `<div class="metric"><span class="m-value">${esc(c.metric.value)}</span><span class="m-label">${esc(c.metric.label)}</span></div>` : ''}
         ${d.sections.map(section).join('')}
         ${linksBlock(c.links)}
-        <a class="horizon out" href="#/${c.id}"><span class="h-ring" aria-hidden="true" data-piece data-nosplit></span><span><small>Fim do mergulho</small>Voltar à órbita</span></a>
+        <a class="horizon out" href="#/${c.id}"><span class="h-arc" aria-hidden="true" data-piece data-nosplit></span><span class="h-ring" aria-hidden="true" data-piece data-nosplit></span><span><small>Fim do mergulho</small>Voltar à órbita</span></a>
       </div>
     </article>`;
 }

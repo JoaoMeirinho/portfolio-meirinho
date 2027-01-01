@@ -501,30 +501,64 @@ a.achievement:hover, a.achievement:focus-visible { border-color: rgba(233, 196, 
 }
 .star-card dd { font-size: max(14px, calc(15 * var(--u))); line-height: 1.55; color: var(--ink-2); }
 .star-card dl > div:last-child dd { color: var(--ink); }
-
+/* v1.6: o card tem um entalhe redondo na borda esquerda, onde o buraco negro se encaixa:
+   a linha da moldura se curva em volta dele, como a luz. O fundo tem ondas fracas em torno
+   do buraco e a borda vai do cobre ao violeta. */
 .horizon {
+  --hx: 30px;    /* centro do buraco */
+  --bite: 33px;  /* raio do entalhe */
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-top: 6px;
-  padding: 16px 18px;
-  border-radius: 12px;
-  border: 1px solid rgba(185, 167, 255, 0.3);
-  background: radial-gradient(120% 140% at 0% 50%, rgba(185, 167, 255, 0.14), transparent 60%);
+  margin-top: 8px;
+  min-height: 92px;
+  padding: 18px 24px 18px 82px;
   font-family: var(--display);
   font-size: max(17px, calc(19 * var(--u)));
-  transition: border-color 0.4s, transform 0.5s var(--ease-out);
 }
-.horizon:hover { border-color: var(--violet); transform: translateX(6px); }
+.horizon::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 var(--hx);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 0 50%, rgba(233, 196, 160, 0.2) 33px, rgba(199, 154, 118, 0.07) 90px, transparent 190px) padding-box,
+    radial-gradient(circle at 0 50%, transparent 51px, rgba(233, 196, 160, 0.16) 52px, transparent 54px 75px, rgba(233, 196, 160, 0.1) 76px, transparent 78px 105px, rgba(210, 180, 200, 0.07) 106px, transparent 108px 143px, rgba(185, 167, 255, 0.06) 144px, transparent 146px) padding-box,
+    linear-gradient(100deg, #17100d 0%, #0c0a0e 48%, #13101d 100%) padding-box,
+    linear-gradient(100deg, rgba(233, 196, 160, 0.75) 0%, rgba(233, 196, 160, 0.22) 38%, rgba(185, 167, 255, 0.5) 100%) border-box;
+  -webkit-mask: radial-gradient(circle at 0 50%, transparent calc(var(--bite) - 0.5px), #000 var(--bite));
+  mask: radial-gradient(circle at 0 50%, transparent calc(var(--bite) - 0.5px), #000 var(--bite));
+  transition: filter 0.6s;
+}
+.horizon:hover::before { filter: brightness(1.35); }
+.h-arc {
+  position: absolute;
+  left: calc(var(--hx) - var(--bite));
+  top: calc(50% - var(--bite));
+  width: calc(var(--bite) * 2);
+  height: calc(var(--bite) * 2);
+  border-radius: 50%;
+  border: 1px solid rgba(233, 196, 160, 0.75);
+  clip-path: inset(0 0 0 50%);
+}
 .h-ring {
-  flex: none;
-  width: 30px;
-  height: 30px;
+  position: absolute;
+  left: calc(var(--hx) - 20px);
+  top: calc(50% - 20px);
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: #000;
   box-shadow: 0 0 0 1.5px var(--ember), 0 0 18px 3px rgba(233, 196, 160, 0.45), inset 0 0 6px rgba(255, 255, 255, 0.1);
   animation: hpulse 3.2s ease-in-out infinite;
+  transition: scale 0.7s var(--ease-out);
 }
+.horizon:hover .h-ring { scale: 1.12; }
+.h-go { margin-left: auto; padding-left: 16px; color: var(--ember); opacity: 0.7; transition: translate 0.6s var(--ease-out), opacity 0.4s; }
+.horizon:hover .h-go { translate: 6px 0; opacity: 1; }
 @keyframes hpulse { 50% { box-shadow: 0 0 0 1.5px var(--ember), 0 0 26px 6px rgba(233, 196, 160, 0.3), inset 0 0 6px rgba(255, 255, 255, 0.1); } }
 
 /* árvore de skills (contato) */
